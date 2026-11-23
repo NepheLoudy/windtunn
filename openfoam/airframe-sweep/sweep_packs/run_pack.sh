@@ -23,6 +23,18 @@ done
 set -e
 unset DISPLAY; export HWLOC_COMPONENTS=-gl
 
+# --- 磁盘余量守卫 (2026-11-23 D 盘写满事故: vhdx 124G 涨满 138G 盘) ---
+# WSL root 盘 <20G 拒发车 (场数据每例 ~3G; WORK_ROOT 与 root 同盘时一并覆盖)
+DF_MIN_GB=20
+avail_root=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
+avail_work=$(df -BG --output=avail "${2:-$HOME/sweep_pack_work}" 2>/dev/null | tail -1 | tr -dc '0-9')
+[ -z "$avail_work" ] && avail_work=$avail_root
+avail_min=$(( avail_root < avail_work ? avail_root : avail_work ))
+if [ "$avail_min" -lt "$DF_MIN_GB" ]; then
+  echo "FATAL: 磁盘余量不足 (root=${avail_root}G, work=${avail_work}G, 阈值=${DF_MIN_GB}G) — 拒发车, 先清理 processor* 或压缩 vhdx"
+  exit 3
+fi
+
 for t in blockMesh snappyHexMesh foamRun; do
   command -v "$t" >/dev/null || { echo "FATAL: $t 不在 PATH (bashrc=${EOF_RC:-none})"; exit 1; }
 done

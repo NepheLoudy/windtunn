@@ -97,6 +97,12 @@ for A in $SWEEP_ALPHA; do
               --json "$CASE/results.json" --out "$OUT_CSV" || { echo "  POST FAILED"; n_fail=$((n_fail+1)); continue; }
       n_done=$((n_done+1))
       warm_src="$CASE"   # 成功+落表才作热启动源 (clone_case 内部还会再校 residual_rel)
+      # 磁盘防护 (2026-11-23 NUC D 盘写满事故): 落表即清场数据, 保留 0/初始场+网格供 clone 复用
+      # processor* ~3GB/例 是写满元凶; results.json+table.csv 已持久化, 收敛场仅热启动用 (可弃)
+      if [ -z "${KEEP_CASE_DATA:-}" ]; then
+        rm -rf "$CASE"/processor* "$CASE"/[1-9]* 2>/dev/null
+        find "$CASE/postProcessing" -type f -name "forces.dat" ! -path "*/0/*" -delete 2>/dev/null
+      fi
     done
   done
 done
