@@ -115,3 +115,9 @@ cat > "$ROOT/status.json" <<JSON
  "finished":"$(date +%FT%T%z)","groups":$GROUPS_N,"cases":$CASES,"rows":$ROWS,"group_fail":$PACK_FAIL}
 JSON
 echo "PACK $PACK_ID $ST rows=$ROWS/$CASES group_fail=$PACK_FAIL"
+# 完包级弹窗 (11-24 降噪方案: 组级通知已静默, 只有整包收官弹这一个 — 每天 ≤17 个)
+case "$ST" in
+  done)     "$HERE/notify_done.sh" "[重要] 包完成 $PACK_ID" "$ROWS/$CASES 例全绿, 机器 $(hostname)" ;;
+  partial)  "$HERE/notify_done.sh" "[重要] 包部分完成 $PACK_ID" "$ROWS/$CASES 例 (有失败组 $PACK_FAIL 个), 需检查" ;;
+  failed)   "$HERE/notify_done.sh" "[重要] 包失败 $PACK_ID" "$ROWS/$CASES 例, 排查后重发" ;;
+esac
