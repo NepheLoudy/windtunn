@@ -90,8 +90,21 @@ while read -r A B; do
     echo "  group alpha=$A beta=$B 有失败例 (继续下一组)"
     PACK_FAIL=$((PACK_FAIL+1))
   fi
+  # 组完成 → 清该组场数据 (磁盘防护 2026-11-24; results/table 已持久化, 热启动链组内已完成使命)
+  find "$ROOT/g_a${A}_b${B}" -mindepth 2 -name "processor*" -type d -exec rm -rf {} + 2>/dev/null
+  find "$ROOT/g_a${A}_b${B}" -mindepth 2 -type d -regextype posix-extended -regex ".*/case_[^/]+/[1-9][0-9]*(\.[0-9]+)?" -exec rm -rf {} + 2>/dev/null
 done < "$GROUP_LIST"
 rm -f "$GROUP_LIST"
+
+# 每包收尾: table+status+results 实时推 NAS (数据住在 NAS 铁律; 静默失败不影响产线)
+if [ -n "${NAS_PUSH:-}" ] && [ -f /root/.nas_push_enabled ]; then
+  NAS_HOST=qianli@192.168.31.153
+  ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10 -p 2222 $NAS_HOST \
+    "mkdir -p /mnt/nas_data/公用/windtunnel-vault/p01_master_1123/$(hostname)" 2>/dev/null
+  rsync -a -e "ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10 -p 2222" \
+    --include="*/" --include="table.csv" --include="status.json" --include="results.json" --exclude="*" \
+    "$ROOT/" "$NAS_HOST:$V/$(hostname)/" 2>/dev/null && echo "  [nas] pushed $PACK_ID"
+fi
 
 ROWS=$(python3 -c "
 import sys,os
