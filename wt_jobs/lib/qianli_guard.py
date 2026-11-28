@@ -110,15 +110,17 @@ def main():
         except ValueError:
             rows = 0
         actions = []
-        if st['chain'] == '0':
+        # T0 表行数达标后 chain/reaper 全部退役 (2026-11-29: 546 表完结, 再拉=空转搅尸)
+        t0_complete = rows >= TOTAL
+        if st['chain'] == '0' and not t0_complete:
             actions.append(relaunch(
                 'setsid nohup bash "$HOME/chain_t1_v3.sh" >> "$HOME/chain_v3.log" 2>&1 < /dev/null & '
                 'sleep 1; pgrep -cf "chain_t1_v[3]" >/dev/null && echo alive || echo dead', 'chain'))
-        if not t1_started and st['reaper_t0'] == '0':
+        if not t1_started and not t0_complete and st['reaper_t0'] == '0':
             actions.append(relaunch(
                 'setsid nohup bash "$HOME/case_reaper.sh" "$HOME/sweep_t0v2" 600 '
                 '>> "$HOME/reaper.log" 2>&1 < /dev/null & sleep 1', 'reaper_t0'))
-        if t1_started and st['reaper_t1'] == '0':
+        if t1_started and not t0_complete and st['reaper_t1'] == '0':
             actions.append(relaunch(
                 'setsid nohup bash "$HOME/case_reaper.sh" "$HOME/sweep_t1" 600 '
                 '>> "$HOME/sweep_t1/reaper.log" 2>&1 < /dev/null & sleep 1', 'reaper_t1'))
