@@ -52,7 +52,7 @@ pgrep -af "case_reape[r].sh" | grep -q "sweep_t1 " && echo "reaper_t1=1" || echo
 [ -f "$HOME/sweep_t0v2/t0_table.csv" ] && echo "rows=$(( $(wc -l < "$HOME/sweep_t0v2/t0_table.csv") - 2 ))" || echo "rows=0"
 [ -f "$HOME/sweep_t1/sweep.log" ] && echo "t1=started" || echo "t1=no"
 pgrep -cf "FluidX3[D]" >/dev/null && echo "gpu_run=1" || echo "gpu_run=0"
-pgrep -cf "t[23]_queue.s[h]" >/dev/null && echo "gpu_queue=1" || echo "gpu_queue=0"
+pgrep -cf "t[2-9]_queue.s[h]" >/dev/null && echo "gpu_queue=1" || echo "gpu_queue=0"
 ls "$HOME" | grep -q "^t[0-9_]*_queue\.sh$" && echo "gpu_next=$(ls "$HOME" | grep "^t[0-9_]*_queue\.sh$" | sort | tail -1)" || echo "gpu_next="
 ping -c1 -W2 192.168.31.153 >/dev/null 2>&1 && echo "nas=up" || echo "nas=down"
 """

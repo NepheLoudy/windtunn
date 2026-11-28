@@ -27,7 +27,9 @@ ALPHA_LIST = A_STALL_NEG + A_CORE + A_STALL_POS               # 17 档 (升序)
 BETA_LIST = [-5, -2.5, 0, 2.5, 5]                             # 5 档
 
 DEFAULT_ENV = {
-    "SURF_LEVEL": 6,
+    # SURF_LEVEL=6 会自动开 addLayers+3 层 → 1-2mm 薄鳍边界层退化闷死壁面函数物理
+    # → 鳍零升力 (2026-11-29 D1/D3v2 判决, evt_126/127); 5=LBM T2 对拍<2% 的验证配方
+    "SURF_LEVEL": 5,
     "FIN_LEVEL": 7,
     "BOX_LEVEL": 3,
     "NP": 5,

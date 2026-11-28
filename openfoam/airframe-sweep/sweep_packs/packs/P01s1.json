@@ -27,7 +27,7 @@
  ],
  "cases": 22,
  "env": {
-  "SURF_LEVEL": 6,
+  "SURF_LEVEL": 5,
   "FIN_LEVEL": 7,
   "BOX_LEVEL": 3,
   "NP": 5
