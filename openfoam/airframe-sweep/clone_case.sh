@@ -48,7 +48,7 @@ except Exception:
   # 场文件齐备: 收敛场在**最后一个时间目录**(不在 0/ — 0/ 恒为初始场), 五场都要在
   WARM_TIME=""
   if [ "$warm_ok" = 1 ]; then
-    WARM_TIME=$(cd "$WARM_FROM" && ls -d [0-9]* 2>/dev/null | grep -E '^[0-9]+$' | grep -vx '0' | sort -n | tail -1)
+    WARM_TIME=$(cd "$WARM_FROM" && ls -d [0-9]* 2>/dev/null | grep -E '^[0-9]+$' | grep -vx '0' | sort -n | tail -1) || true   # 空结果(set -e 杀点)→line52 优雅降级冷启动; 磁盘防护清时间目录后必空 (2026-11-30 三机 clone 全灭根因)
     [ -n "$WARM_TIME" ] || { warm_ok=0; warm_why="无收敛时间目录(只有 0/)"; }
   fi
   if [ "$warm_ok" = 1 ]; then
