@@ -1,31 +1,32 @@
 # -*- coding: utf-8 -*-
-"""t7_compare.py — t7 (修复几何 LBM, nx440) 与 RANS 同点对比 (2026-12-05). 冒烟测试口径, 非 LBM 去留判决.
-口径 (与 guidance_sim/aero/extract_damp.py 同源): lu_per_m = NX/0.2386, qbar_lu = 0.5*rho_lu*V_lbm^2, S_lu = S_REF*lu_per_m^2, L_lu = L_REF*lu_per_m
-力矩: CSV 为 T_rep = T_true - c x F (kernel object_torque 混用坐标系, N1 工位核验), T_true = T_rep + c x F, c = (Nx/2, Ny/2, Nz/2)
-域 (setup.cpp L78-80): Nx, Ny = Nz = round(Nx*120/220); 镖体 B 系原点(体积质心) 置于网格几何中心; 全六面 TYPE_E
+"""t7_compare.py — t7 (修复几何 LBM, nx440) 与 RANS 同点对比 (2026-12-05, evt_144/145 口径). 冒烟测试工具, 非 LBM 去留判决.
+口径 (异源工位 evt_145 核定):
+- B 系 x前/y右/z下 (openfoam/airframe-sweep/post_process.py L9); 升力向上 = −z 方向.
+- 风轴投影: CL = (fx·sinα − fz·cosα)/qS,  CD = −(fx·cosα + fz·sinα)/qS   [fx·sinα 项不可漏, fx 为阻塞巨值时 naive −fz/qS 失真]
+- 力矩: LBM object_torque(com=网格中心=B系原点=COM) 与 RANS MOMENT_REF=0,0,0 同点 → Cm = ty/(qS·L_Lu) 直接可比,
+  **不做 +C×F 平移** (那是 RANS post_process 测量参考点平移的误移植, evt_145 纠正; 旧版此句引用的 "T_rep=T_true−c×F"
+  是 N1 力矩 bug 时代的 CSV 修正, 现行修复版 setup.cpp 无此 bug)。
+- 换算: lu_per_m = NX/0.2386, qbar = 0.5·rho_lu·V_lbm², S_lu = S_REF·lu_per_m², L_lu = L_REF·lu_per_m (aero_table.csv 头).
+- 域 (setup.cpp L78-96): Ny=Nz=round(Nx·120/220); cpm=Nx/0.2386 → 弹长=域长 100%; 六面 TYPE_E=固定速度盒 (非远场).
 """
-import csv, io, os, sys
+import csv, io, math, os
 
 ROOT = r'D:\WindTunnelSuite'
 SUM = os.path.join(ROOT, 'wt_jobs', 'tmp', 't7_minival_summary.csv')
 MASTER = os.path.join(ROOT, 'wt_jobs', 'collect', 'master_1205.csv')
 NX, V_LBM, RHO_LU, DART_LEN = 440.0, 0.05, 1.0, 0.2386
-S_REF, L_REF = 0.010306121, 0.1146           # aero_table.csv 头 (包围盒横径外接圆面积 / 横径)
+S_REF, L_REF = 0.010306121, 0.1146
 NY = round(NX * 120.0 / 220.0)
 LU_PER_M = NX / DART_LEN
 QBAR = 0.5 * RHO_LU * V_LBM ** 2
-S_LU, L_LU = S_REF * LU_PER_M ** 2, L_REF * LU_PER_M
-C = (NX / 2.0, NY / 2.0, NY / 2.0)
+QS = QBAR * S_REF * LU_PER_M ** 2
+QSL = QS * L_REF * LU_PER_M
 A_DOM = NY * float(NY)
-FLUX_DOM = RHO_LU * V_LBM ** 2 * A_DOM       # 全域截面动量通量 (lu/step)
-
-def cross(a, b):
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+FLUX_DOM = RHO_LU * V_LBM ** 2 * A_DOM
 
 lbm = {}
 for r in csv.DictReader(io.open(SUM, encoding='utf-8')):
-    lbm[float(r['alpha'])] = dict(fx=float(r['fx']), fy=float(r['fy']), fz=float(r['fz']),
-                                  tx=float(r['tx']), ty=float(r['ty']), tz=float(r['tz']), steps=int(r['steps']))
+    lbm[float(r['alpha'])] = {k: float(r[k]) for k in ('fx', 'fy', 'fz', 'tx', 'ty', 'tz')}
 rans = {}
 for ln in io.open(MASTER, encoding='utf-8'):
     f = ln.strip().split(',')
@@ -36,36 +37,40 @@ for ln in io.open(MASTER, encoding='utf-8'):
     except ValueError:
         continue
     if abs(V - 20) < 1e-6 and abs(b) < 1e-6 and a in (0.0, 5.0, 10.0, 15.0) and all(float(x) == 0 for x in f[3:6]):
-        rans[a] = [float(x) for x in f[6:12]]
+        rans[a] = [float(x) for x in f[6:12]]   # CL CD Cm CY Cl Cn
 
-print('lu_per_m=%.2f  S_lu=%.0f lu^2  L_lu=%.1f lu  qbar=%.6f  qS=%.2f  qSL=%.0f' % (LU_PER_M, S_LU, L_LU, QBAR, QBAR * S_LU, QBAR * S_LU * L_LU))
-print('domain %dx%dx%d  A_dom=%d lu^2 (%.1f x %.1f mm)  rho*V^2*A_dom=%.1f lu' % (
-    NX, NY, NY, A_DOM, NY / LU_PER_M * 1e3, NY / LU_PER_M * 1e3, FLUX_DOM))
-print('dart: len %.1f lu (%.0f%% of Nx)  span %.1f lu (%.0f%% of Ny)  |  S_REF/A_dom=%.3f' % (
-    DART_LEN * LU_PER_M, 100.0, L_REF * LU_PER_M, 100.0 * L_REF * LU_PER_M / NY, S_LU / A_DOM))
+print('domain %dx%dx%d lu (%.1fx%.1f mm)  A_dom=%.0f lu^2  rho*V^2*A_dom=%.1f lu  q*A=%.1f lu' % (
+    NX, NY, NY, NY / LU_PER_M * 1e3, NY / LU_PER_M * 1e3, A_DOM, FLUX_DOM, 0.5 * FLUX_DOM))
+print('dart: len=%.0f lu (%.0f%% Nx)  span=%.0f lu (%.0f%% Ny)  qS=%.2f  qSL=%.0f' % (
+    DART_LEN * LU_PER_M, 100.0, L_REF * LU_PER_M, 100.0 * L_REF * LU_PER_M / NY, QS, QSL))
 print()
-print('a    | RANS: CL     CD      Cm     | LBM: CL      CD      Cm     | F/(rho V^2 A_dom)  -fz/-fx  tan(a)  Cm_ref(x)')
+print('a    | RANS CL    CD     Cm     | LBM 风轴 CL     CD   Cm(COM直取) | naive -fz/qS | |fx|/通量')
 for a in sorted(lbm):
     d = lbm[a]
-    F = (d['fx'], d['fy'], d['fz'])
-    T = [t + c for t, c in zip((d['tx'], d['ty'], d['tz']), cross(C, F))]
-    CL, CD, Cm = -d['fz'] / (QBAR * S_LU), -d['fx'] / (QBAR * S_LU), T[1] / (QBAR * S_LU * L_LU)
-    import math
-    tanA = math.tan(math.radians(a))
-    xcp = -T[1] / d['fz'] if abs(d['fz']) > 1e-9 else float('nan')   # 力作用点相对域中心的 x (lu): M_y = -x*Fz (Fy 小)
+    s_, c_ = math.sin(math.radians(a)), math.cos(math.radians(a))
+    CL = (d['fx'] * s_ - d['fz'] * c_) / QS
+    CD = -(d['fx'] * c_ + d['fz'] * s_) / QS
+    Cm = d['ty'] / QSL
+    naive = -d['fz'] / QS
     r = rans.get(a)
-    rs = '%7.3f %7.4f %7.4f' % (r[0], r[1], r[1 + 1]) if r else '   (无 RANS 行)      '
-    print('%4.0f | %s | %7.3f %7.2f %7.3f | %8.2f        %7.3f  %6.3f  %7.1f' % (
-        a, rs, CL, CD, Cm, -d['fx'] / FLUX_DOM, (-d['fz'] / -d['fx']) if a else 0.0, tanA, xcp))
-if 0.0 in rans and 5.0 in rans:
-    print()
-    print('RANS  dCL/da(0-5) = %.2f /rad   dCm/da(0-5) = %+.2f /rad' % (
-        (rans[5.0][0] - rans[0.0][0]) / math.radians(5), (rans[5.0][2] - rans[0.0][2]) / math.radians(5)))
+    rs = '%7.3f %6.3f %6.3f' % (r[0], r[1], r[2]) if r else '(无行)            '
+    print('%4.0f | %s | %7.3f %7.2f %10.3f | %7.3f      | %6.2f' % (a, rs, CL, CD, Cm, naive, -d['fx'] / FLUX_DOM))
+if 0.0 in lbm:
+    d = lbm[0.0]
+    fscale = max(abs(d['fx']), 1.0)
+    print('α=0 力矩道 (对称条件下应≈0): tx=%.0f ty=%.0f tz=%.0f  (|·|/|fx|=%.3f/%.0f/%.0f) → 阻塞伪力矩 (压在域角), 不可比' % (
+        d['tx'], d['ty'], d['tz'], abs(d['tx']) / fscale, abs(d['ty']) / fscale, abs(d['tz']) / fscale))
+print()
 if 0.0 in lbm and 5.0 in lbm:
-    def cl(a):
-        return -lbm[a]['fz'] / (QBAR * S_LU)
-    def cm(a):
-        d = lbm[a]; F = (d['fx'], d['fy'], d['fz'])
-        return (d['ty'] + cross(C, F)[1]) / (QBAR * S_LU * L_LU)
-    print('LBM   dCL/da(0-5) = %.2f /rad   dCm/da(0-5) = %+.2f /rad' % (
-        (cl(5.0) - cl(0.0)) / math.radians(5), (cm(5.0) - cm(0.0)) / math.radians(5)))
+    def cl_lbm(a):
+        d = lbm[a]; s_, c_ = math.sin(math.radians(a)), math.cos(math.radians(a))
+        return (d['fx'] * s_ - d['fz'] * c_) / QS
+    if 0.0 in rans and 5.0 in rans:
+        print('dCL/da(0-5): RANS %.2f /rad   LBM(风轴) %.2f /rad   (比值 %.1f)' % (
+            (rans[5.0][0] - rans[0.0][0]) / math.radians(5), (cl_lbm(5.0) - cl_lbm(0.0)) / math.radians(5),
+            (cl_lbm(5.0) - cl_lbm(0.0)) / max(1e-9, (rans[5.0][0] - rans[0.0][0]))))
+    if 5.0 in lbm and 15.0 in lbm:
+        print('dCL/da(5-15): LBM(风轴) %.2f /rad' % ((cl_lbm(15.0) - cl_lbm(5.0)) / math.radians(10)))
+    if 0.0 in rans and 5.0 in rans:
+        print('dCm/da(0-5): RANS %+.3f /rad   LBM: 不可比 (ty 为阻塞伪力矩, α=0 也不为零)' % (
+            (rans[5.0][2] - rans[0.0][2]) / math.radians(5)))
