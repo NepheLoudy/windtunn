@@ -75,8 +75,14 @@ void main_setup() { // dart LBM transient (T2) v2 + F4 osc probe (v3) + v4 assem
 	const float alpha_deg = a_env ? (float)atof(a_env) : 12.5f;
 	const float beta_deg = b_env ? (float)atof(b_env) : 0.0f;
 	const char* nx_env = getenv("NX");
-	const uint Nx = nx_env ? (uint)atoi(nx_env) : 220u;
-	const uint Ny = (uint)((float)Nx*120.0f/220.0f + 0.5f);
+	// t8 (2026-12-06, evt_145/146 N4 fix): legacy NX path keeps the old geometry (t5/t7 reproduction).
+	// New path: CPM = resolution (lu per meter; dart length 0.2386 m -> 0.2386*CPM cells),
+	// DOM_FRAC = fraction of each domain edge occupied by the dart feature (length/span),
+	// so the wake gets real margins (dart length was 100% of Nx before = N4 blockage defect).
+	const float dom_frac = getenv("DOM_FRAC") ? (float)atof(getenv("DOM_FRAC")) : 0.55f;
+	const float cpm_env  = getenv("CPM")      ? (float)atof(getenv("CPM"))      : 1844.09f;
+	const uint Nx = nx_env ? (uint)atoi(nx_env) : (uint)(0.2386f*cpm_env/dom_frac + 0.5f) & ~1u;
+	const uint Ny = nx_env ? (uint)((float)Nx*120.0f/220.0f + 0.5f) : (uint)(0.1146f*cpm_env/dom_frac + 0.5f) & ~1u;
 	const uint Nz = Ny;
 	const char* nu_env = getenv("NU");
 	const float nu_lbm = nu_env ? (float)atof(nu_env) : 0.01f;
@@ -93,7 +99,7 @@ void main_setup() { // dart LBM transient (T2) v2 + F4 osc probe (v3) + v4 assem
 	mkdir(OUT.c_str(), S_IRWXU);
 	LBM lbm(Nx, Ny, Nz, nu_lbm);
 	const float3 center = float3(0.5f*Nx, 0.5f*Ny, 0.5f*Nz);
-	const float  cpm = Nx/0.2386f;
+	const float  cpm = nx_env ? Nx/0.2386f : cpm_env; // t8: resolution no longer bound to domain length
 	// vox_union (2026-12-05): 多零件静止装配逐件体素化 + 主机侧并集。FluidX3D 的 voxelize_mesh 内核会把射线上
 	// "已标固体且速度相同"的格子清掉 (为运动物体重体素化设计); 全静止装配里后处理的零件会抹掉先前零件落在其
 	// 包围盒棱柱内的格子 — 11-10 v4asm 起 LBM 镖体实为残缺几何 (nx220: 各件之和 97261 格, 累积仅 64990 格;
@@ -163,8 +169,8 @@ void main_setup() { // dart LBM transient (T2) v2 + F4 osc probe (v3) + v4 assem
 		printf("VOXDBG final host solid_cells=%llu mode=%s\n", (unsigned long long)ns, vox_legacy ? "LEGACY" : "union"); }
 	lbm.flags.write_to_device(); // 把并集 (+TYPE_X) 同步到设备, 使其后的质心/力统计即时有效 (旧行为此处的 SOLID_COM 为 nan)
 	const float3 solid_com = lbm.object_center_of_mass(TYPE_S|TYPE_X);
-	printf("==== PHASE0 v4asm GEOM=%s parts=%u fins=%u steps=%u NX=%u nu=%.4f V=%.4f alpha=%.2f beta=%.2f seed=%llu\n",
-		GEOM.c_str(), n_body_parts, n_fins, STEPS, Nx, nu_lbm, V_lbm, alpha_deg, beta_deg, (unsigned long long)seed);
+	printf("==== PHASE0 v4asm GEOM=%s parts=%u fins=%u steps=%u NX=%u DOM=%.2f CPM=%.0f nu=%.4f V=%.4f alpha=%.2f beta=%.2f seed=%llu\n",
+		GEOM.c_str(), n_body_parts, n_fins, STEPS, Nx, dom_frac, cpm_env, nu_lbm, V_lbm, alpha_deg, beta_deg, (unsigned long long)seed);
 	printf("==== SOLID_COM %.3f %.3f %.3f (grid %ux%ux%u) ====\n", solid_com.x, solid_com.y, solid_com.z, Nx, Ny, Nz);
 	if (OSC_AXIS) printf("==== OSC axis=%d amp_deg=%.4f omega=%.6g rad/step period=%.1f steps ====\n",
 		OSC_AXIS, OSC_AMP*180.0f/3.14159265f, OSC_OMEGA, 6.2831853f/OSC_OMEGA);
@@ -172,7 +178,7 @@ void main_setup() { // dart LBM transient (T2) v2 + F4 osc probe (v3) + v4 assem
 	const float3 U = float3(-V_lbm*cos(A)*cos(B2), -V_lbm*sin(B2), -V_lbm*sin(A)*cos(B2));
 	parallel_for(lbm.get_N(), [&](ulong n) { uint x=0u, y=0u, z=0u; lbm.coordinates(n, x, y, z);
 		if(lbm.flags[n]!=TYPE_S) { lbm.u.x[n]=U.x; lbm.u.y[n]=U.y; lbm.u.z[n]=U.z; lbm.rho[n]=1.0f; }
-		if(x==0u||x==Nx-1u||y==0u||y==Ny-1u||z==0u||z==Nz-1u) lbm.flags[n] = TYPE_E;
+		if((x==0u||x==Nx-1u||y==0u||y==Ny-1u||z==0u||z==Nz-1u) && (lbm.flags[n]&TYPE_S)==0u) lbm.flags[n] = TYPE_E; // t8: never overwrite solids
 	});
 	if (seed) {
 		parallel_for(lbm.get_N(), [&](ulong n) {
@@ -192,6 +198,23 @@ void main_setup() { // dart LBM transient (T2) v2 + F4 osc probe (v3) + v4 assem
 
 	for (uint t=0u; t<STEPS; t+=SAMPLE) {
 		lbm.run(SAMPLE);
+		{ // t8 (2026-12-06, evt_145/146): advective outlet — x=0 face macroscopics follow the x=1 plane;
+		  // TYPE_E rebuilds f from stored u/rho EVERY step (kernel.cpp:1576/1603) so the wake leaves
+		  // instead of being pinned at U (old behavior: fixed-velocity box = fake farfield, |fx| 4.5x flux).
+		  // parallel_for is host threads on host buffers (utilities.hpp:84) -> read_from_device FIRST
+		  // (auto-enqueues update_fields, lbm.hpp:390) and write_to_device AFTER (run() uploads only at init).
+			lbm.u.read_from_device();
+			lbm.rho.read_from_device();
+			const ulong face = (ulong)Ny*(ulong)Nz;
+			parallel_for(face, [&](ulong n) {
+				const ulong n0 = (ulong)Nx*n, nb = n0 + 1ul; // layout n = x + Nx*(y + Ny*z)
+				if ((lbm.flags[n0]&TYPE_S) != 0u) return;
+				lbm.u.x[n0] = lbm.u.x[nb]; lbm.u.y[n0] = lbm.u.y[nb]; lbm.u.z[n0] = lbm.u.z[nb];
+				lbm.rho[n0] = lbm.rho[nb];
+			});
+			lbm.u.write_to_device();
+			lbm.rho.write_to_device();
+		}
 		// F4: refresh the upstream face only with the oscillating inflow for the next block.
 		// NOTE: U.x<0 (flow travels toward -x), so the physical inlet is x==Nx-1, NOT x==0.
 		// The design patch said "x==0 inlet" which is backwards for this U convention -> smoke
