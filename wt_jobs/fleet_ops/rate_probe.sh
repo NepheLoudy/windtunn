@@ -3,7 +3,7 @@
 # 用法: bash rate_probe.sh <PACK...>
 lscpu | grep -E '^CPU\(s\)|Thread|Core|Model name' | tr -s ' ' | tr '\n' ';'; echo
 free -g | sed -n '2p'
-cd /root/sweep_pack_work || exit 9
+cd "$HOME/sweep_pack_work" || exit 9
 for pg in "$@"; do
   for g in $pg/g_a*; do
     [ -d "$g" ] || continue

@@ -53,7 +53,10 @@ def audit_pack(root, pack):
             if not (c.startswith('case_') and os.path.isdir(cd)):
                 continue
             rj = os.path.join(cd, 'results.json')
-            info = {'layers': layers_flag(cd), 'foam': foam_state(os.path.join(cd, 'log.foamRun')),
+            has_sys = os.path.isfile(os.path.join(cd, 'system', 'snappyHexMeshDict'))
+            imported = os.path.isfile(rj) and not has_sys   # 跨机导入例 (results_import 回传): 只有 results.json, 无网格/日志
+            info = {'layers': 'imported' if imported else layers_flag(cd),
+                    'foam': 'imported' if imported else foam_state(os.path.join(cd, 'log.foamRun')),
                     'has_res': os.path.isfile(rj), 'resid': None}
             if info['has_res']:
                 try:
@@ -100,6 +103,15 @@ def audit_pack(root, pack):
             bad.setdefault('POISONED(layers=true)', []).append(tag)
         elif not info['has_res']:
             bad.setdefault('no-results.json', []).append(tag)
+        elif info['foam'] == 'imported':
+            # 导入例: 源机已过审计, 本机无日志可查 → 只认 表行↔results.json 系数一致 (否则 --apply 会把导入例当无效隔离重算)
+            hit = next((s for s in reversed(by_tag.get(tag, [])) if info.get('coeffs') and row_matches(s, info['coeffs'])), None)
+            if hit is None:
+                bad.setdefault('imported row≠results.json', []).append(tag)
+            else:
+                valid.append((tag, hit))
+                if isinstance(info.get('nsamp'), int):
+                    nsamp.append(info['nsamp'])
         elif info['foam'] != 'end':
             bad.setdefault('foam=' + info['foam'], []).append(tag)
         elif not info.get('coeffs'):
@@ -116,9 +128,9 @@ def audit_pack(root, pack):
     res_ok = [float(i['resid']) for i in infos if i['has_res'] and isinstance(i['resid'], (int, float))]
     return {'pack': pack, 'raw': len(rows), 'keys': len(by_tag), 'valid': len(valid), 'bad': bad,
             'n_cases': len(cases),
-            'layers': {k: sum(1 for i in infos if i['layers'] == k) for k in ('true', 'false', '?')},
+            'layers': {k: sum(1 for i in infos if i['layers'] == k) for k in ('true', 'false', 'imported', '?')},
             'foam': {k: sum(1 for i in infos if i['has_res'] and i['foam'] == k)
-                     for k in ('end', 'noend', 'fatal', 'nan', 'nolog')},
+                     for k in ('end', 'noend', 'fatal', 'nan', 'nolog', 'imported')},
             'resid_max': max(res_ok) if res_ok else None, 'nsamp_min': min(nsamp) if nsamp else None,
             'valid_rows': valid, 'others': others, 'case_dirs': cases}
 
