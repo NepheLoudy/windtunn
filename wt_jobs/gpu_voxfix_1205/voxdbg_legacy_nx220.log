@@ -1,0 +1,96 @@
+|----------------.------------------------------------------------------------|
+| Device ID    0 | NVIDIA GeForce RTX 5070                                    |
+|----------------'------------------------------------------------------------|
+|----------------.------------------------------------------------------------|
+| Device ID      | 0                                                          |
+| Device Name    | NVIDIA GeForce RTX 5070                                    |
+| Device Vendor  | NVIDIA Corporation                                         |
+| Device Driver  | 580.178.04 (Linux)                                         |
+| OpenCL Version | OpenCL C 3.0                                               |
+| Compute Units  | 48 at 2542 MHz (6144 cores, 31.236 TFLOPs/s)               |
+| Memory, Cache  | 11763 MB VRAM, 1536 KB global / 48 KB local                |
+| Buffer Limits  | 2940 MB global, 64 KB constant                             |
+| Max Workgroup  | 1024 threads                                               |
+|----------------'------------------------------------------------------------|
+| [92mInfo[0m: OpenCL C code successfully compiled.                                  |
+| [92mInfo[0m: Allocating memory. This may take a few seconds.                       |
+   mesh body_06.stl    tris=9074 bbox x[  12.3,  66.2] y[  10.3, 109.3] z[  10.6, 109.6]
+VOXDBG part=body_06.stl solid_on_device=3736
+   mesh body_17.stl    tris=1654 bbox x[  11.2,  36.7] y[  38.7,  59.8] z[  39.0,  60.1]
+VOXDBG part=body_17.stl solid_on_device=6450
+   mesh body_21.stl    tris=8924 bbox x[  10.3,  37.1] y[  43.8,  76.0] z[  43.9,  76.3]
+VOXDBG part=body_21.stl solid_on_device=7949
+   mesh body_19.stl    tris=1648 bbox x[  11.2,  36.7] y[  59.8,  80.9] z[  60.1,  81.2]
+VOXDBG part=body_19.stl solid_on_device=9612
+   mesh fin_2.stl      tris=1942 bbox x[  10.5,  33.5] y[  75.3, 102.3] z[  17.6,  44.6]
+VOXDBG part=fin_2.stl solid_on_device=11149
+   mesh body_07.stl    tris=8794 bbox x[  12.3,  66.2] y[  10.3, 109.3] z[  10.6, 109.6]
+VOXDBG part=body_07.stl solid_on_device=3755
+   mesh body_26.stl    tris=1290 bbox x[  10.5,  34.4] y[   9.7,  21.7] z[  98.2, 110.2]
+VOXDBG part=body_26.stl solid_on_device=4314
+   mesh body_18.stl    tris=1652 bbox x[  11.2,  36.7] y[  38.7,  59.8] z[  60.1,  81.2]
+VOXDBG part=body_18.stl solid_on_device=7052
+   mesh body_09.stl    tris=1504 bbox x[  34.4, 128.5] y[   7.0,  14.4] z[ 103.5, 110.9]
+VOXDBG part=body_09.stl solid_on_device=7294
+   mesh body_25.stl    tris=1290 bbox x[  10.5,  34.4] y[   9.7,  21.7] z[  10.0,  22.0]
+VOXDBG part=body_25.stl solid_on_device=7607
+   mesh body_24.stl    tris=1290 bbox x[  10.5,  34.4] y[  98.0, 110.0] z[  10.0,  22.0]
+VOXDBG part=body_24.stl solid_on_device=8219
+   mesh body_16.stl    tris=4702 bbox x[  33.1,  42.3] y[  44.8,  74.8] z[  45.1,  75.1]
+VOXDBG part=body_16.stl solid_on_device=9325
+   mesh body_12.stl    tris=1500 bbox x[  34.4, 128.5] y[   7.0,  14.4] z[   9.2,  16.7]
+VOXDBG part=body_12.stl solid_on_device=9523
+   mesh body_22.stl    tris=806 bbox x[  13.6,  33.1] y[  54.6,  65.0] z[  54.9,  65.3]
+VOXDBG part=body_22.stl solid_on_device=9732
+   mesh body_13.stl    tris=1496 bbox x[  34.4, 128.5] y[ 103.2, 110.7] z[ 105.5, 112.9]
+VOXDBG part=body_13.stl solid_on_device=9923
+   mesh body_03.stl    tris=10732 bbox x[ 105.0, 141.9] y[   7.7, 112.0] z[   7.9, 112.3]
+VOXDBG part=body_03.stl solid_on_device=14948
+   mesh fin_4.stl      tris=1938 bbox x[  10.5,  33.5] y[  17.3,  44.3] z[  75.6, 102.6]
+VOXDBG part=fin_4.stl solid_on_device=16041
+   mesh body_01.stl    tris=11734 bbox x[ 152.4, 230.4] y[  40.4,  79.2] z[  39.3,  80.9]
+VOXDBG part=body_01.stl solid_on_device=30489
+   mesh body_15.stl    tris=1500 bbox x[  34.4, 128.5] y[   9.0,  16.4] z[   7.3,  14.7]
+VOXDBG part=body_15.stl solid_on_device=30201
+   mesh body_08.stl    tris=1504 bbox x[  34.4, 128.5] y[   9.0,  16.4] z[ 105.5, 112.9]
+VOXDBG part=body_08.stl solid_on_device=30282
+   mesh body_10.stl    tris=1498 bbox x[  34.4, 128.5] y[ 105.2, 112.6] z[ 103.5, 110.9]
+VOXDBG part=body_10.stl solid_on_device=30048
+   mesh body_04.stl    tris=10548 bbox x[ 105.0, 141.9] y[   7.7, 112.0] z[   7.9, 112.3]
+VOXDBG part=body_04.stl solid_on_device=30506
+   mesh fin_1.stl      tris=1944 bbox x[  10.5,  33.5] y[  75.3, 102.3] z[  75.6, 102.6]
+VOXDBG part=fin_1.stl solid_on_device=32052
+   mesh body_14.stl    tris=1504 bbox x[  34.4, 128.5] y[ 105.2, 112.6] z[   9.2,  16.7]
+VOXDBG part=body_14.stl solid_on_device=31972
+   mesh body_23.stl    tris=1290 bbox x[  10.5,  34.4] y[  98.0, 110.0] z[  98.2, 110.2]
+VOXDBG part=body_23.stl solid_on_device=32111
+   mesh body_20.stl    tris=1658 bbox x[  11.2,  36.7] y[  59.8,  80.9] z[  39.0,  60.1]
+VOXDBG part=body_20.stl solid_on_device=33906
+   mesh body_05.stl    tris=25626 bbox x[  42.3, 123.4] y[  38.9,  80.7] z[  39.2,  81.0]
+VOXDBG part=body_05.stl solid_on_device=46866
+   mesh fin_3.stl      tris=1948 bbox x[  10.5,  33.5] y[  17.3,  44.3] z[  17.6,  44.6]
+VOXDBG part=fin_3.stl solid_on_device=48181
+   mesh body_02.stl    tris=25526 bbox x[ 123.4, 204.6] y[  38.9,  85.4] z[  39.2,  81.0]
+VOXDBG part=body_02.stl solid_on_device=65026
+   mesh body_11.stl    tris=1504 bbox x[  34.4, 128.5] y[ 103.2, 110.7] z[   7.3,  14.7]
+VOXDBG part=body_11.stl solid_on_device=64990
+VOXDBG final host solid_cells=64990 mode=LEGACY
+==== PHASE0 v4asm GEOM=delta_geom/d0/ parts=26 fins=4 steps=60 NX=220 nu=0.0100 V=0.0500 alpha=0.00 beta=0.00 seed=0
+==== SOLID_COM 14.176 0.284 1.716 (grid 220x120x120) ====
+| [33mWarning[0m: Some boundary cells have non-zero velocity, but MOVING_BOUNDARIES  |
+|          is not enabled. If you intend to use moving boundaries, uncomment  |
+|          "#define MOVING_BOUNDARIES" in defines.hpp.                        |
+|-----------------.-----------------------------------------------------------|
+| Grid Resolution |                                 220 x 120 x 120 = 3168000 |
+| Grid Domains    |                                             1 x 1 x 1 = 1 |
+| LBM Type        |                                    D3Q19 SRT (FP32/FP16S) |
+| Memory Usage    |                                  CPU 87 MB, GPU 1x 201 MB |
+| Max Alloc Size  |                                                    114 MB |
+| Time Steps      |                                                       500 |
+| Kin. Viscosity  |                                                0.01000000 |
+| Relaxation Time |                                                0.52999996 |
+| Reynolds Number |                                                Re < 16042 |
+|---------.-------'-----.-----------.-------------------.---------------------|
+| MLUPs   | Bandwidth   | Steps/s   | Current Step      | Time Remaining      |
+
+|---------'-------------'-----------'-------------------'---------------------|

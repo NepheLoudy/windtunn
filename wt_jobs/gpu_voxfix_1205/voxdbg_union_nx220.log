@@ -1,0 +1,96 @@
+|----------------.------------------------------------------------------------|
+| Device ID    0 | NVIDIA GeForce RTX 5070                                    |
+|----------------'------------------------------------------------------------|
+|----------------.------------------------------------------------------------|
+| Device ID      | 0                                                          |
+| Device Name    | NVIDIA GeForce RTX 5070                                    |
+| Device Vendor  | NVIDIA Corporation                                         |
+| Device Driver  | 580.178.04 (Linux)                                         |
+| OpenCL Version | OpenCL C 3.0                                               |
+| Compute Units  | 48 at 2542 MHz (6144 cores, 31.236 TFLOPs/s)               |
+| Memory, Cache  | 11763 MB VRAM, 1536 KB global / 48 KB local                |
+| Buffer Limits  | 2940 MB global, 64 KB constant                             |
+| Max Workgroup  | 1024 threads                                               |
+|----------------'------------------------------------------------------------|
+| [92mInfo[0m: OpenCL C code successfully compiled.                                  |
+| [92mInfo[0m: Allocating memory. This may take a few seconds.                       |
+   mesh body_06.stl    tris=9074 bbox x[  12.3,  66.2] y[  10.3, 109.3] z[  10.6, 109.6]
+VOXDBG part=body_06.stl solid=3736 centroid_mm=(-70.255, -0.201, 0.742) union=3736
+   mesh body_17.stl    tris=1654 bbox x[  11.2,  36.7] y[  38.7,  59.8] z[  39.0,  60.1]
+VOXDBG part=body_17.stl solid=2723 centroid_mm=(-92.874, -9.964, -9.951) union=2723
+   mesh body_21.stl    tris=8924 bbox x[  10.3,  37.1] y[  43.8,  76.0] z[  43.9,  76.3]
+VOXDBG part=body_21.stl solid=4359 centroid_mm=(-96.774, 0.230, -1.536) union=4359
+   mesh body_19.stl    tris=1648 bbox x[  11.2,  36.7] y[  59.8,  80.9] z[  60.1,  81.2]
+VOXDBG part=body_19.stl solid=2724 centroid_mm=(-92.870, 11.031, 11.047) union=2724
+   mesh fin_2.stl      tris=1942 bbox x[  10.5,  33.5] y[  75.3, 102.3] z[  17.6,  44.6]
+VOXDBG part=fin_2.stl solid=1634 centroid_mm=(-93.374, 31.586, -31.119) union=1634
+   mesh body_07.stl    tris=8794 bbox x[  12.3,  66.2] y[  10.3, 109.3] z[  10.6, 109.6]
+VOXDBG part=body_07.stl solid=3755 centroid_mm=(-69.936, -0.070, 0.472) union=3755
+   mesh body_26.stl    tris=1290 bbox x[  10.5,  34.4] y[   9.7,  21.7] z[  98.2, 110.2]
+VOXDBG part=body_26.stl solid=559 centroid_mm=(-93.815, -47.934, 48.986) union=559
+   mesh body_18.stl    tris=1652 bbox x[  11.2,  36.7] y[  38.7,  59.8] z[  60.1,  81.2]
+VOXDBG part=body_18.stl solid=2741 centroid_mm=(-92.877, -10.014, 11.094) union=2741
+   mesh body_09.stl    tris=1504 bbox x[  34.4, 128.5] y[   7.0,  14.4] z[ 103.5, 110.9]
+VOXDBG part=body_09.stl solid=282 centroid_mm=(-28.790, -53.889, 52.804) union=282
+   mesh body_25.stl    tris=1290 bbox x[  10.5,  34.4] y[   9.7,  21.7] z[  10.0,  22.0]
+VOXDBG part=body_25.stl solid=507 centroid_mm=(-94.209, -47.886, -47.071) union=507
+   mesh body_24.stl    tris=1290 bbox x[  10.5,  34.4] y[  98.0, 110.0] z[  10.0,  22.0]
+VOXDBG part=body_24.stl solid=612 centroid_mm=(-94.052, 48.588, -47.537) union=612
+   mesh body_16.stl    tris=4702 bbox x[  33.1,  42.3] y[  44.8,  74.8] z[  45.1,  75.1]
+VOXDBG part=body_16.stl solid=1698 centroid_mm=(-78.827, -1.318, 0.588) union=1698
+   mesh body_12.stl    tris=1500 bbox x[  34.4, 128.5] y[   7.0,  14.4] z[   9.2,  16.7]
+VOXDBG part=body_12.stl solid=281 centroid_mm=(-28.922, -53.812, -51.643) union=281
+   mesh body_22.stl    tris=806 bbox x[  13.6,  33.1] y[  54.6,  65.0] z[  54.9,  65.3]
+VOXDBG part=body_22.stl solid=966 centroid_mm=(-93.384, 0.250, 0.850) union=966
+   mesh body_13.stl    tris=1496 bbox x[  34.4, 128.5] y[ 103.2, 110.7] z[ 105.5, 112.9]
+VOXDBG part=body_13.stl solid=279 centroid_mm=(-29.044, 52.643, 54.812) union=279
+   mesh body_03.stl    tris=10732 bbox x[ 105.0, 141.9] y[   7.7, 112.0] z[   7.9, 112.3]
+VOXDBG part=body_03.stl solid=5285 centroid_mm=(11.818, -0.246, 0.296) union=5285
+   mesh fin_4.stl      tris=1938 bbox x[  10.5,  33.5] y[  17.3,  44.3] z[  75.6, 102.6]
+VOXDBG part=fin_4.stl solid=1652 centroid_mm=(-93.556, -30.795, 31.252) union=1652
+   mesh body_01.stl    tris=11734 bbox x[ 152.4, 230.4] y[  40.4,  79.2] z[  39.3,  80.9]
+VOXDBG part=body_01.stl solid=14448 centroid_mm=(109.778, 0.029, 0.893) union=14448
+   mesh body_15.stl    tris=1500 bbox x[  34.4, 128.5] y[   9.0,  16.4] z[   7.3,  14.7]
+VOXDBG part=body_15.stl solid=281 centroid_mm=(-28.922, -51.643, -53.812) union=281
+   mesh body_08.stl    tris=1504 bbox x[  34.4, 128.5] y[   9.0,  16.4] z[ 105.5, 112.9]
+VOXDBG part=body_08.stl solid=282 centroid_mm=(-28.790, -51.720, 54.973) union=282
+   mesh body_10.stl    tris=1498 bbox x[  34.4, 128.5] y[ 105.2, 112.6] z[ 103.5, 110.9]
+VOXDBG part=body_10.stl solid=280 centroid_mm=(-29.213, 54.801, 52.631) union=280
+   mesh body_04.stl    tris=10548 bbox x[ 105.0, 141.9] y[   7.7, 112.0] z[   7.9, 112.3]
+VOXDBG part=body_04.stl solid=5313 centroid_mm=(11.542, -0.275, 0.820) union=5313
+   mesh fin_1.stl      tris=1944 bbox x[  10.5,  33.5] y[  75.3, 102.3] z[  75.6, 102.6]
+VOXDBG part=fin_1.stl solid=1618 centroid_mm=(-93.139, 31.180, 31.935) union=1618
+   mesh body_14.stl    tris=1504 bbox x[  34.4, 128.5] y[ 105.2, 112.6] z[   9.2,  16.7]
+VOXDBG part=body_14.stl solid=279 centroid_mm=(-28.822, 54.766, -51.512) union=279
+   mesh body_23.stl    tris=1290 bbox x[  10.5,  34.4] y[  98.0, 110.0] z[  98.2, 110.2]
+VOXDBG part=body_23.stl solid=503 centroid_mm=(-94.184, 48.120, 48.929) union=503
+   mesh body_20.stl    tris=1658 bbox x[  11.2,  36.7] y[  59.8,  80.9] z[  39.0,  60.1]
+VOXDBG part=body_20.stl solid=2703 centroid_mm=(-92.908, 10.966, -9.887) union=2703
+   mesh body_05.stl    tris=25626 bbox x[  42.3, 123.4] y[  38.9,  80.7] z[  39.2,  81.0]
+VOXDBG part=body_05.stl solid=15973 centroid_mm=(-24.555, 0.900, 1.207) union=15973
+   mesh fin_3.stl      tris=1948 bbox x[  10.5,  33.5] y[  17.3,  44.3] z[  17.6,  44.6]
+VOXDBG part=fin_3.stl solid=1603 centroid_mm=(-93.026, -31.441, -30.652) union=1603
+   mesh body_02.stl    tris=25526 bbox x[ 123.4, 204.6] y[  38.9,  85.4] z[  39.2,  81.0]
+VOXDBG part=body_02.stl solid=19906 centroid_mm=(59.019, 2.280, 1.656) union=19906
+   mesh body_11.stl    tris=1504 bbox x[  34.4, 128.5] y[ 103.2, 110.7] z[   7.3,  14.7]
+VOXDBG part=body_11.stl solid=279 centroid_mm=(-28.822, 52.597, -53.681) union=279
+VOXDBG final host solid_cells=97259 mode=union
+==== PHASE0 v4asm GEOM=delta_geom/d0/ parts=26 fins=4 steps=60 NX=220 nu=0.0100 V=0.0500 alpha=0.00 beta=0.00 seed=0
+==== SOLID_COM -5.374 0.614 0.770 (grid 220x120x120) ====
+| [33mWarning[0m: Some boundary cells have non-zero velocity, but MOVING_BOUNDARIES  |
+|          is not enabled. If you intend to use moving boundaries, uncomment  |
+|          "#define MOVING_BOUNDARIES" in defines.hpp.                        |
+|-----------------.-----------------------------------------------------------|
+| Grid Resolution |                                 220 x 120 x 120 = 3168000 |
+| Grid Domains    |                                             1 x 1 x 1 = 1 |
+| LBM Type        |                                    D3Q19 SRT (FP32/FP16S) |
+| Memory Usage    |                                  CPU 87 MB, GPU 1x 201 MB |
+| Max Alloc Size  |                                                    114 MB |
+| Time Steps      |                                                       500 |
+| Kin. Viscosity  |                                                0.01000000 |
+| Relaxation Time |                                                0.52999996 |
+| Reynolds Number |                                                Re < 16042 |
+|---------.-------'-----.-----------.-------------------.---------------------|
+| MLUPs   | Bandwidth   | Steps/s   | Current Step      | Time Remaining      |
+
+|---------'-------------'-----------'-------------------'---------------------|

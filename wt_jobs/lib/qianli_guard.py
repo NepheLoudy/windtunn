@@ -54,6 +54,7 @@ pgrep -af "case_reape[r].sh" | grep -q "sweep_t1 " && echo "reaper_t1=1" || echo
 pgrep -cf "FluidX3[D]" >/dev/null && echo "gpu_run=1" || echo "gpu_run=0"
 pgrep -cf "t[2-9]_queue.s[h]" >/dev/null && echo "gpu_queue=1" || echo "gpu_queue=0"
 ls "$HOME" | grep -q "^t[0-9_]*_queue\.sh$" && echo "gpu_next=$(ls "$HOME" | grep "^t[0-9_]*_queue\.sh$" | sort | tail -1)" || echo "gpu_next="
+[ -f "$HOME/.wt_gpu_pause" ] && echo "gpu_pause=1" || echo "gpu_pause=0"
 ping -c1 -W2 192.168.31.153 >/dev/null 2>&1 && echo "nas=up" || echo "nas=down"
 """
 
@@ -74,7 +75,7 @@ def probe():
             k, _, v = ln.partition('=')
             st[k.strip()] = v.strip()
     need = {'chain', 'eng_sweep', 'eng_foam', 'eng_snap', 'reaper_t0',
-            'reaper_t1', 'rows', 't1', 'nas', 'gpu_run', 'gpu_queue', 'gpu_next'}
+            'reaper_t1', 'rows', 't1', 'nas', 'gpu_run', 'gpu_queue', 'gpu_next', 'gpu_pause'}
     if not need.issubset(st):
         return None, 'probe incomplete: %s' % sorted(st)
     return st, ''
@@ -128,7 +129,8 @@ def main():
         # 没在跑、且 $HOME 下有待跑队列 (gpu_next 取字典序最新, t3_queue.sh > t2),
         # 用无明文包装拉起 (11-02 三坑: ssh cmdline 明文目标串会撞 mkdir 锁)。
         # 队列自身断点续跑+原子锁, 拉重了也安全。
-        if st['gpu_run'] == '0' and st['gpu_queue'] == '0' and st.get('gpu_next'):
+        # 2026-12-05: qianli 上 touch ~/.wt_gpu_pause 可挂起自动接续 (LBM 几何体素化修复后旧批全作废, 新旧不得混跑)
+        if st['gpu_run'] == '0' and st['gpu_queue'] == '0' and st.get('gpu_next') and st.get('gpu_pause') != '1':
             actions.append(relaunch(
                 'printf "#!/usr/bin/env bash\\nsetsid nohup bash \\"$HOME/%s\\" '
                 '>> \\"$HOME/fluidx3d_v3/FluidX3D-master/bin/gpu_queue_relaunch.log\\" 2>&1 < /dev/null &\\n" '

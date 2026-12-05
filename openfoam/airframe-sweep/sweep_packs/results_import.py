@@ -5,7 +5,7 @@
 BUNDLE_ROOT/<PACK>/table.csv + <PACK>/g_a*/case_*/results.json  (另一台机器的导出包)
 目的: 跨机无判重 → 把先做完的例搬到续跑机器, 续跑队列按 results.json 判重跳过, 不重算
 """
-import os, shutil, sys
+import json, os, shutil, sys
 
 bundle, target, pack = sys.argv[1:4]
 
@@ -25,7 +25,7 @@ def keys(tbl):
 bt = os.path.join(bundle, pack, 'table.csv')
 tt = os.path.join(target, pack, 'table.csv')
 brows, trows = keys(bt), keys(tt)
-added, skipped = [], 0
+added, skipped, bad = [], 0, 0
 bpack = os.path.join(bundle, pack)
 for root, dirs, files in os.walk(bpack):
     if 'results.json' not in files:
@@ -35,6 +35,11 @@ for root, dirs, files in os.walk(bpack):
     dst = os.path.join(target, pack, rel)
     if tag in trows or os.path.isfile(os.path.join(dst, 'results.json')):
         skipped += 1
+        continue
+    try:   # 半截/损坏的 results.json 不收 (回传包可能取到正在写的文件)
+        json.load(open(os.path.join(root, 'results.json'), encoding='utf-8'))
+    except Exception:
+        bad += 1
         continue
     os.makedirs(dst, exist_ok=True)
     shutil.copy2(os.path.join(root, 'results.json'), os.path.join(dst, 'results.json'))
@@ -50,5 +55,5 @@ for root, dirs, files in os.walk(bpack):
             f.write(brows[tag] + '\n')
     trows[tag] = brows.get(tag, '')
     added.append(tag)
-print('%s: imported %d cases (%d skipped as already present) -> %s' % (pack, len(added), skipped, tt))
+print('%s: imported %d cases (%d skipped as already present, %d invalid json ignored) -> %s' % (pack, len(added), skipped, bad, tt))
 print('  ' + ' '.join(added))
