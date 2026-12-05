@@ -707,6 +707,7 @@
   "note": "入口->镖体对流延迟使 As/Ac 相位分解不可标定 (psi 估计见上, 对流速度不确定性 -> psi 不确定 ±20°+); 幅度口径不受影响。等效静刚度仅为静表 6~13% = 缩减频率 k=8.7/34.8 高频区的响应衰减 (非定常流跟不上摆动)。As/Ac 分解六例呈两频率异号/双锚不一致, 与 psi 混杂预期一致 -> 弃用。"
  },
  "meta": {
+ "VOID_SOURCE_20261205": "Cmq/Cnr 提取自 LBM v4asm 强迫振荡批 (forces_osc_*_v4asm.csv) — 2026-12-05 查明该批几何残缺 (FluidX3D voxelize_mesh 内核抹除先前零件, 鼓体少 1/3 固体体积: 尾段结构 body_06/17/19/21 与 fin_2 缺失, evt_137)。数值暂留 (lookup_aero 运行时依赖), 但 confidence 字段只反映信噪比、不反映几何有效性; 需在修复几何上重提取或由实机衰减率标定 (evt_105 待办)。粗略交叉核对: 用 RANS 舵效导数部件法估算 Cmq ~ -0.23~-0.30, 与本值同量级 (非验证)。",
   "units": "LBM lattice (lu, step, rho_lu=1); 无量纲系数换算严格等价物理口径",
   "dataset": "F4 v4asm 真实装配几何重扫 (2026-11-10, GEOM=cfd_v4parts) + N1 力矩 bug 修正 tfixed (2026-11-14); 对照档案 damp_defaults.json.raw_v4asm_1110 (raw 力矩污染版) / damp_defaults.json.quarantined_gpu_geom_1109 (团块几何版)",
   "torque_fix": {

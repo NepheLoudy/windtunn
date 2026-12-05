@@ -124,7 +124,7 @@ void main_setup() { // dart LBM transient (T2) v2 + F4 osc probe (v3) + v4 assem
 						lbm.flags.write_to_device();
 					}
 				} else if (!voxdbg) {
-					lbm.flags.write_to_device(); // 旧行为: 主机缓冲未分配时此句无效 (opencl.hpp 仅 host_buffer_exists 时动作)
+					lbm.flags.write_to_device(); // 旧行为保留: voxelize_mesh_on_device 内部先 read_from_device 保持主机与设备同步, 此句是无害的幂等上传 (lbm.cpp:1060)
 				}
 				lbm.voxelize_mesh_on_device(mesh, TYPE_S);
 				delete mesh;

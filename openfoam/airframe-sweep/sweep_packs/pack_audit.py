@@ -86,21 +86,26 @@ def audit_pack(root, pack):
         by_tag.setdefault(tag, []).append(s)
 
     def row_matches(s, coeffs):
-        # 表行 de..Cn 为 %.6f; 与 results.json 同格式比较 (防踩踏期"半截力数据垃圾行"被当成末行保留)
+        # 表行 de..Cn 为 %.6f, results.json 为全精度 → 按四舍五入到 6 位后比较 (容差 5.1e-7)。
+        # 不用字符串比较 ('%.6f' % -0.0 = '-0.000000' 会把有效行误判); 列数必须齐全 (防 zip 静默截断)。
+        f = s.split(',')
         try:
-            vals = [float(x) for x in s.split(',')[3:12]]
+            vals = [float(x) for x in f[3:12]]
             ref = [coeffs[k] for k in ('de', 'da', 'dr', 'CL', 'CD', 'Cm', 'CY', 'Cl', 'Cn')]
         except Exception:
             return False
-        return all(('%.6f' % v) == ('%.6f' % r) for v, r in zip(vals, ref))
+        if len(f) != 12 or len(vals) != 9:
+            return False
+        return all(abs(v - r) <= 5.1e-7 for v, r in zip(vals, ref))
 
     valid, bad, nsamp = [], {}, []
     for tag in sorted(set(by_tag) | set(t for t, (cd, i) in cases.items() if i['has_res'])):
         cd, info = cases.get(tag, (None, None))
         if cd is None:
             bad.setdefault('row-no-case', []).append(tag)
-        elif info['layers'] == 'true':
-            bad.setdefault('POISONED(layers=true)', []).append(tag)
+        elif info['layers'] not in ('false', 'imported'):
+            # 只有明确的 addLayers false 才放行; true/yes/on/1/__ADDLAYERS__/缺 dict(?) 一律拦下 (12-05 交叉核验指出漏判)
+            bad.setdefault('layers=%s(非 false)' % info['layers'], []).append(tag)
         elif not info['has_res']:
             bad.setdefault('no-results.json', []).append(tag)
         elif info['foam'] == 'imported':
