@@ -167,7 +167,7 @@ tail -3 $HOME/sweep_pack_work/<PACK>/g_*/case_*/log.snappy
 | **不要在跑着的 `run_sweep_v2.sh` / `case_template` 上直接改** | bash 增量读脚本，改运行中的脚本会导致诡异语法错误；模板改动只影响后续新建 case，存量 case 需单独热修 |
 | **不要忽略 `PHASE0` 的 `parts=/fins=` 计数** | GPU LBM 的 `read_stl_raw` 若路径错会 `parts=0` 且**静默出力恒为零**（11-16 事故：白跑 3 例） |
 | **不要用 GPU LBM 出力矩可信数据** | LBM Re≈1.1e3 vs OpenFOAM 1.5e5，升力类量差 14 倍（N2 结论）。GPU 只做定性/量级/快扫 |
-| **不要跨机直接对比绝对力值** | 必须先 Nx² 归一化再比（LBM 晶格标度律 p=−2.001） |
+| **不要跨机直接对比绝对力值** | 必须先 Nx² 归一化再比（Nx² 是晶格单位的量纲恒等式，规则不受事故影响；括号里 p=−2.001 的实测出自 2026-12-05 已作废的 LBM 批次 evt_137） |
 
 ### 6.2 数据纪律
 - 表 **append-only**：只追加不修改历史行

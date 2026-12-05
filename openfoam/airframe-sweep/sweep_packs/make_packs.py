@@ -28,7 +28,9 @@ BETA_LIST = [-5, -2.5, 0, 2.5, 5]                             # 5 档
 
 DEFAULT_ENV = {
     # SURF_LEVEL=6 会自动开 addLayers+3 层 → 1-2mm 薄鳍边界层退化闷死壁面函数物理
-    # → 鳍零升力 (2026-11-29 D1/D3v2 判决, evt_126/127); 5=LBM T2 对拍<2% 的验证配方
+    # → 鳍零升力 (2026-11-29 D1/D3v2 判决, evt_126/127); 5=546 表配方
+    # (2026-12-05: 546 表的 "LBM T2 对拍<2%" 背书随体素化抹除事故作废 evt_137; SURF5 的现行依据
+    #  = D3v2 力验收 + SURF5↔SURF6 无层升力一致 ~0.5~3%, 见 memory/domains/wt/CONTEXT.md)
     "SURF_LEVEL": 5,
     "FIN_LEVEL": 7,
     "BOX_LEVEL": 3,

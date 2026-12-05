@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 """F4 强迫振荡动导数提取器 (qianli 5070 六例) — 归一到 spec §4.5.1 damp dict 口径。
+⚠ 2026-12-05: 本提取器的 v4asm 输入 (forces_osc_*_v4asm.csv) 跑在残缺几何上 (FluidX3D
+voxelize_mesh 抹除先前零件: 缺尾段结构与 fin_2, evt_137) → 由它产出的 damp_defaults.json
+Cmq/Cnr 值作废 (数值暂留 + VOID_SOURCE 警示); 重跑须用修复版二进制 (wt_jobs/gpu_voxfix_1205)。
 2026-11-14 tfixed: 输入时序经 N1 力矩 bug 修正 (T_true=T_rep+c×F) 重提取 — 旧 raw 力矩
 口径的 damp 值被 bug 污染 (俯仰/偏航主通道信号低估 5~20 倍, 滚转信号几乎纯伪影),
 归档对照 damp_defaults.json.raw_v4asm_1110。

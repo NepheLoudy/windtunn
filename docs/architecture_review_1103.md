@@ -1,5 +1,7 @@
 # 全量架构审查 — 2026-11-03 晚（设计架构 / 效率 / 精度 / 拟真性 / 动态渲染专项）
 
+> ⚠️ **2026-12-05 作废声明（evt_137）**：本文凡涉及 GPU-LBM 数据的结论（Nx² 翻案实测/四级收敛标尺、FVM↔LBM 对拍、手性耦合、定常吸引子、LBM 时均锚点、LBM 舵效量级表）均已作废——FluidX3D 体素化内核在全静止装配里抹除先前零件，修复前所有 LBM 批次跑在残缺几何上。本文仅作历史记录保留，现行结论见 `memory/domains/wt/CONTEXT.md`。
+
 > 性质：全量设计架构审查（曼波指令），区别于当日半途审查 #2（`project_review_1103.md`，跑批数据体检）。
 > 方法：主线读 fidelity_roadmap / control_approach_roadmap / guidance_loop_dev_spec / project_review_1031 / AUTOPILOT + 两个只读侦察兵并行（观察台渲染管线、精度提升空间，证据带文件行号）。
 > 状态底座：T0 蓝表 146/364 在跑（qianli CPU）；LBM T2 收官 201 例、T3 队列在跑（长时序首例已证 α=12.5° 为确定性定常吸引子）。

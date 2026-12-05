@@ -1,22 +1,23 @@
-<!-- updated: 2026-12-05T08:35:00+0800 (dt) -->
+<!-- updated: 2026-12-05T09:23:34+0800 (dt) -->
 
 # wt 域工作态快照 — 风洞套件工程域
 
 ## 现状（2026-12-05 早，验收第四轮 evt_135~139）
-- **主表：`wt_jobs/collect/master_1205.csv` = 630/935（67.4%）零重复**，全部出自审计过的三机表（无层 + 日志正常收尾 + 表行↔results.json 系数一致）；= master_1203 的 502 行（逐行零变化，RL 快照未被污染）+ 128 新行。剩余 295 例，ETA≈12-07 上午。
+- **主表：`wt_jobs/collect/master_1205.csv` = 630/935（67.4%）零重复**，全部出自审计过的三机表（无层 + 日志正常收尾 + 表行↔results.json 系数一致）；= master_1203 的 502 行（逐行零变化，RL 快照未被污染）+ 128 新行。剩余 305 例（evt_142 更正：原记 295 系把已入主表的 10 例 P14/P15 V10 重复扣除；qianli 102 / NUC1 100 / NUC2 83 / 桌面 20），ETA≈12-07 上午（桌面兜底未接管 P15g1 则 NUC1 拖到 12-07 下午）。
 - **单槽排班（12-05 08:12 发车，基准 evt_138）**：三机单槽吞吐均高于双槽 12~21%（内存带宽瓶颈），步数按 |α| 分档 600/1000/1500。qianli NP10×1：P07→P10→P11｜NUC1 NP8×1：P16→P14g1→P15g1（兜底）｜NUC2 NP6×1：P13→P17→P14g2→P14g3→P15g2→P15g3（兜底）｜桌面 NP4×1 小强度：P15g3→P15g1，`wt-desktop-push`（每 2h 隐身）回传结果只补缺。分片=`sweep_packs/make_shards.py`（沿用母包 pack_id 共用目录，d86330f）。
-- **🔴🔴 LBM 线：11-10 v4asm 起全部数据作废（evt_137）**——FluidX3D `voxelize_mesh` 内核的"清同速度固体格"逻辑在全静止装配里把先前零件抹掉（旧流程 64990 格 vs 应有 97261），fin_2 失效之谜终局。**修复已落地**（`wt_jobs/gpu_voxfix_1205/`，qianli `bin/FluidX3D` 即修复版；α0 阻力 ×1.673≈历史 ×1.65 重定标）。作废：T2/T3、st/t4/bf/bvs、Nx² 翻案、δ 批 16 位形、t5/t6、"LBM 是失速区正解"、"fy 手性耦合"。**旧表 546 行的"LBM 对拍<2%"背书同时失效**（对拍本身带 ×1.65 拟合因子）。重跑前先定域设计（N4：镖体首尾顶到进出口边界）+鼻锥薄壁保真度（body_01 双分辨率恒 64~66% 体积）。
+- **🔴🔴 LBM 线：11-10 v4asm 起全部数据作废（evt_137）**——FluidX3D `voxelize_mesh` 内核的"清同速度固体格"逻辑在全静止装配里把先前零件抹掉（旧流程 64990 格 vs 各件单独体素化之和 97261、并集 97259），fin_2 失效之谜终局。**修复已落地**（`wt_jobs/gpu_voxfix_1205/`，qianli `bin/FluidX3D` 即修复版；α0 阻力 ×1.673≈历史 ×1.65 重定标）。作废：T2/T3、st/t4/bf/bvs、Nx² 翻案、δ 批 16 位形、t5/t6、"LBM 是失速区正解"、"fy 手性耦合"。**旧表 546 行的"LBM 对拍<2%"背书同时失效**（对拍本身带 ×1.65 拟合因子）。重跑前先定域设计（N4：镖体首尾顶到进出口边界）+鼻锥薄壁保真度（body_01 双分辨率恒 64~66% 体积）。
 - **🔴 产线两起事故已闭环（evt_135/136）**：①qianli 双队列踩踏 3.6 天（12-01 重点火没杀旧队列，我的锅）→ 停机审计去重，150 键全有效，`fleet_ops/ignite.sh` 内建拒双跑；②桌面 WSL 仓库副本停在 11-19（SURF6 带层毒配方）→ 35 行毒数据隔离，副本改浅克隆；NUC 副本与规范版仅注释差异。四机核查工具=`fleet_ops/repo_parity.sh`（待进晨报）。
-- **待裁决（下一轮规划）**：①收官 verify_tables + filter-repo + 交付；②LBM 最小验证集（修复几何 × nx440 × α0/5/10/15）定去留；③**δ 层1 重算**：`delta_table_t1q` 逐行 residual_rel 0.056~0.267 未收敛告警，批/后处理脚本只在 qianli 未入库，口径 L6/L8 与主线 SURF5 不同源——按主线配方重算后再做层2（±20°，铰链 range ±20）。
+- **待裁决（下一轮规划）**：①收官 verify_tables + filter-repo + 交付；②LBM 最小验证集（修复几何 × nx440 × α0/5/10/15）定去留；③**δ 层1 重算**：`delta_table_t1q` 逐行 residual_rel 0.056~0.267 未收敛告警，批/后处理脚本只在 qianli 未入库，口径 L6/L8 与主线 SURF5 不同源——按主线配方重算后再做层2（±20°，铰链 range ±20）。（evt_134 的"自证健康"=未被 LBM 事故波及，**不等于收敛**，逐行 residual_rel 告警仍在。）
 - **🔴 阻尼导数同批作废（evt_141）**：`guidance_sim/aero/damp_defaults.json` 的 Cmq=−0.2583 / Cnr=−0.2677 提取自 LBM v4asm 振荡批（残缺几何）；数值暂留（`lookup_aero.py` 运行时依赖，已加 `VOID_SOURCE_20261205` 警示），待曼波裁决：修复几何上重提取 / 实机衰减率标定 / 先用部件法估值。RANS 舵效导数部件法粗估 Cmq≈−0.23~−0.30，同量级但非验证。
 - **评审收编（evt_141）**：cross-check 五项全证实；机制表述已纠正（`write_to_device` 无害，插桩第一版错在还原主机快照）；pack_audit 收紧（只放行明确 `addLayers false`）；合并前须加物理验收抽检（逐 α 档对称/光滑性），δ 重算前先做口径对齐 + 批脚本入库。
+- **作废声明已落全部挂载点（evt_142）**：`docs/dataset_delivery.md`（damp 行 ×3 + 第 14 行分岔区决议的 LBM 腿撤回）、`docs/aeroacoustic_project_versions.md`（跨引擎互证三条作废 + GPU 管线缺陷行补注）、`project_review_1103`/`architecture_review_1103`/`compute_schedule_1108`/`wt_jobs/GPU_STALL_1125.md` 顶部作废声明、`wt_jobs/INCIDENT_LEDGER_1119_1122.md` C10、`guidance_sim/aero/delta_lookup.py`+`extract_damp.py` 文档串、`wt_jobs/lib/t2_report.py` 文档串、`sweep_packs/make_packs.py` 注释。**铁律：判作废必须落到全部挂载点，只在事件流里宣布不算完**（整理员抓到"说改没改"）。 第二轮（evt_143，异源复核补漏）：仓库根 `README.md` damp 两行、`docs/project_intro_committee.md` 动导数行、`docs/aeroacoustic_project_versions.md` damp 行 + 「CD −0.14%」标签纠正（实为 FVM↔FVM 跨机对拍）、`wt_jobs/ACCEPTANCE_1127.md` 与 `docs/project_review_1028.md` 顶部声明、`docs/new_node_onboarding.md` Nx² 行措辞。
 - **工具沉淀**：`sweep_packs/pack_audit.py`（包审计/去重）、`results_import.py`（跨机结果只补缺）、`wt_jobs/fleet_ops/`（16 个运维脚本 + README，含效率基准/速率探针/仓库一致性核查）。
 
 ## 历史（2026-11-29 早）
 - **🟢 SURF5 复产发车（dt-wt-evt_128，曼波裁方案 A+桌面退编）**：D4v3 验收门 PASS——(V20,α-5,β0) SURF5 配方 CL=-0.2043 vs 旧表 -0.2007（差 1.8%）/addLayers false 确认/**实测 14.5min/例**（比老 33min 快一倍）。修复=make_packs.py 默认 6→5+主线 21 包 JSON（主仓 efb9c02），三机分发 md5 验证；四机作废数据已清（归档 bad_surf6_tables_20261128.tgz 四份保险）。**复产阵型：NUC2 队列 7 包 np6（P01s3 P01s4 P04 P05 P12 P13 P17）+qianli CPU 队列 7 包 np9（P01s1 P06 P07 P10 P11 P14 P15）+桌面退编**；NUC1 离线待归队（sync_tmp 已在其 D:）。ETA 锚：双机 ~4 天出全 935，核心区（P01s*+P02~04）先行可支撑 RL 提前开训。
 - **🔴 二次伤亡：T1 锚点线同中毒（evt_128）**：qianli 上 9 天高龄 TA20/TA15 队列（np15 双槽）SURF_LEVEL=6=同样 layers 毒——TA15/TA20 各 21 行白算，已杀线。**舵效层1 delta_table_t1q + damp 实装值（Cmq/Cnr）上游口径待复核=新增待办**。
 - **排障新雷入档**：①printf `\\\n` 转义经 Bash 工具层叠被吃→脚本里长命令续行烂掉（127 真凶，nSURF_LEVEL=5 铁证）——**远程脚本一律 Write 工具直写+export 分行，禁 printf 长格式串**；②NUC2 schtasks /run 与 PS Start-Process 均有假运行黑历史（11-19 同款），**必杀通道=paramiko Start-Process 隐窗 wsl.exe（ignite_nuc2.py 模板入 wt_jobs/tmp/）**。
-- **🎯 产线暂停根因闭环（dt-wt-evt_125/126/127）**：曼波"是不是搞混两套镖体"一问彻查→fin 输入逐位相同（evt_124 作废）→forces.dat 铁证→D1（弱升力=收敛真稳态）→D3v2（唯一变量 layers 关掉恢复 65%）=**鳍边界层退化闷死壁面函数物理实锤**。旧表 546+643 行（SURF5）相对可信（LBM 对拍<2%）。
+- **🎯 产线暂停根因闭环（dt-wt-evt_125/126/127）**：曼波"是不是搞混两套镖体"一问彻查→fin 输入逐位相同（evt_124 作废）→forces.dat 铁证→D1（弱升力=收敛真稳态）→D3v2（唯一变量 layers 关掉恢复 65%）=**鳍边界层退化闷死壁面函数物理实锤**。旧表 546+643 行（SURF5）相对可信（LBM 对拍<2%）。 **【2026-12-05 更正：括号里的 LBM 背书作废（evt_137）；"相对可信"的现行依据 = D3v2 力验收 + SURF5↔SURF6 无层升力一致】**
 - **四机产线恢复日（dt-wt-evt_122，11-28）**：桌面三层拉起体系破案（wt_dynamic_compute 2min 在场杀/10min 拉回 + watchdog 10min + queue bat）；收编无主 P08/P14；NUC1"躺平"=fleet 扫描硬编码盲区误判；NUC2 僵尸 P06 已杀；双 NUC watchdog v3 落地（探活出码，拉起走 schtasks 任务通道）。**dynamic RESUME 静默失败×2 根因未定（待办）**。
 - **qianli GPU 排班拉满（dt-wt-evt_123，11-28）**：WT_qianli_guard Disabled 13 天已复活+t[2-9] 修补；t4_queue.sh 65 例发车（st2a α1.25° 加密+st2b seed 统计；P0 门过，实测 ~2-4min/例）。t4 产出=solver 分歧案的 LBM 独立对照锚。
 - **主表进度：master_1128.csv = 509/935（54.4%）——但全部出自待判决的新管线**；旧表 546+t1 链不在其中。晨报近零 CL WARN=判据问题已知。
@@ -32,7 +33,7 @@
 
 ### 2026-11-08 快照（历史，部分数字已被上节取代）
 - **T0 扩格批：370/546（V20-25 目标网格 269 done，ETA ~11-13 深夜-11-14）**。11-08 手术后引擎健康：新 runner OUT_CSV=t0_table（environ 实证）、SWEEP_V=20-25、chain/reaper/harvest 三防在岗。表落地链已修复。
-- T2 GPU 229 例收官、T3 队列完成（对拍 <2% 已入档）。
+- T2 GPU 229 例收官、T3 队列完成（对拍 <2% 已入档）。**【2026-12-05 作废 evt_137：该批 LBM 数据与"对拍<2%"均无效】**
 - 观察台流线管线**终版语义**（11-06 曼波裁定落地）：
   - 数据源 = qianli 收割 daemon（引擎出活瞬间 reconstructPar -latestTime → foamToVTK → sl_v3 积分 → json），rsync 增量拉到 wt_jobs/www/poses/（现 43 个真收敛场）。
   - pickPose = **最近可用收敛姿态 + readout 徽标明示姿态差**（>1.26° 显示 "姿态差 x°"，不冒充精确）；精确命中时徽标 "真实 CFD 场 case_xxx"。
@@ -49,7 +50,7 @@
 - **静稳导数实测（11-08 370 行复核+异源交叉复核，取代 11-06 口径）**：CL_α=+2.408/rad（R²=0.998）、**Cm_α 分段 +0.60/rad（|α|≤5° 线性区 R²=0.996）→+0.21/rad（5~10°，α≈−5° 有 3× 拐折；RL 小扰动线性化用 0.60，单值 +0.35 是混合平均）**、Cn_β=−0.434/rad（R²=0.993）、CY_β=−2.311/rad；镜像判据全过；β=±15 失速回落。**斜率锚只覆盖负 α 半侧**（正 α 侧随扫气补齐复核）。全部相对占位 com(0,0,0)，实机称重后 recompute_cm 零重跑刷新。
 - **表合成语义（11-06 定稿）**：aero_table 存 (V,α,β,δ) 联合位形总系数——姿态项与舵效项的合成发生在 CFD 全场求解，查表插值即闭环真值（spec「Cmδ 由表差分」铁证）；"下一瞬间"由 MuJoCo 积分；动导数不在表内（damp 外挂待标定，准定常 k≈0.06 成立）。
 - **域事件 ID 续号铁律（11-10 撞号事故）**：**续号前必须先 tail events.jsonl 看最大号**——曼波多会话并行同机写作时，本会话上次最大号≠当前最大号（048 已被昨日并行会话占用，本会话盲续撞号，已改号 049 修复）。
-- Nx² 晶格标度律（p=−2.001）不变；长时序 α12.5° 定常吸引子定案。
+- ~~Nx² 晶格标度律（p=−2.001）不变；长时序 α12.5° 定常吸引子定案。~~ **【2026-12-05 作废】两条都是 LBM 残缺几何批的结论（evt_137）——Nx² 标度律本身是量纲恒等式仍适用，但 p=−2.001 的实测与"定常吸引子"待修复几何重跑后再立。**
 - MSYS 调 wsl/scp/robocopy 必须 MSYS2_ARG_CONV_EXCL='*'；多层引经 wsl.exe 传 ssh 命令易碎——复杂远程操作一律落脚本 scp 上去跑。
 
 ## 待办

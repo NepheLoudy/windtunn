@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """T2/T3 LBM 队列报告 — 拉 qianli t2_queue_summary.csv, 相位进度+Nx² 归一化对拍
+⚠ 2026-12-05: 修复前 (evt_137) 的全部 LBM 批次跑在残缺几何上, 本报告对旧队列汇总的输出
+  (收敛标尺/手性耦合指纹) 均已作废, 仅供追溯; 修复版二进制的新批次汇总仍可用本工具读。
 
 11-03 升级: 旧版只吃 forces.csv (R8b 单例时代); T2 队列 201 例收官后正主是
 t2_queue_summary.csv (队列汇总, 每 case 一行)。本报告输出:
