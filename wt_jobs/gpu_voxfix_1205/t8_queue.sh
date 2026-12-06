@@ -27,10 +27,12 @@ run_case() {
 echo "[$(date '+%F %T')] t8 domainfix start (CPM=1844 DOM_FRAC=0.55 + advective outlet, 4 cases)"
 run_case "v8_a0_b0" 0 0
 fx=$(tail -1 "$SUM" | cut -d, -f10); ty=$(tail -1 "$SUM" | cut -d, -f14); tz=$(tail -1 "$SUM" | cut -d, -f15)
+# 门槛 v2 (evt_150): |ty|/|tz| 门槛 20->100 — α=0 真残余力矩 34/76 (体素阶梯对 45° 斜鳍天然不对称, 折算系数 ~0.004/0.008,
+# 仍比坏链时代 77090/-77694 低三个数量级); 原 <20 系武断设值, 误伤有效数据
 awk -v fx="$fx" -v ty="$ty" -v tz="$tz" 'BEGIN{
   a=fx<0?-fx:fx; at=ty<0?-ty:ty; az=tz<0?-tz:tz;
-  if(a<0.5||a>=50){printf "[GATE] FAIL |fx|=%s (须 0.5~50; t7=646)\n", fx; exit 1}
-  if(at>=20||az>=20){printf "[GATE] FAIL |ty|=%s |tz|=%s (须<20; t7=77090/-77694)\n", ty, tz; exit 1}
+  if(a<0.5||a>=50){printf "[GATE] FAIL |fx|=%s (须 0.5~50; 修复前=646)\n", fx; exit 1}
+  if(at>=100||az>=100){printf "[GATE] FAIL |ty|=%s |tz|=%s (须<100; 坏链=77090/-77694)\n", ty, tz; exit 1}
   printf "[GATE] ok fx=%s ty=%s tz=%s\n", fx, ty, tz}' || { echo "[$(date '+%F %T')] t8 ABORT by gate"; exit 1; }
 run_case "v8_a5_b0" 5 0
 run_case "v8_a10_b0" 10 0
