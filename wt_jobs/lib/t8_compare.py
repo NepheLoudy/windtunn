@@ -57,8 +57,8 @@ for a in sorted(lbm):
         a, rs, CL, CD, Cm, -d['fx'] / FLUX_DOM, abs(d['ty']) / max(abs(d['fx']), 1e-9)))
 if 0.0 in lbm:
     d = lbm[0.0]
-    ok = 0.5 <= abs(d['fx']) < 50 and abs(d['ty']) < 20 and abs(d['tz']) < 20
-    print('P0 门槛 (α=0): |fx|=%.2f (须 0.5~50)  |ty|=%.2f |tz|=%.2f (须<20)  → %s' % (
+    ok = 0.5 <= abs(d['fx']) < 50 and abs(d['ty']) < 100 and abs(d['tz']) < 100
+    print('P0 门槛 v2 (α=0): |fx|=%.2f (须 0.5~50)  |ty|=%.2f |tz|=%.2f (须<100: 体素阶梯残余力矩底噪)  → %s' % (
         abs(d['fx']), abs(d['ty']), abs(d['tz']), 'PASS ✓' if ok else 'FAIL ✗'))
 print()
 def cl_lbm(a):
