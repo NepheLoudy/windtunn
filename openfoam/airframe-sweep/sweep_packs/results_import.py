@@ -24,6 +24,17 @@ def keys(tbl):
 
 bt = os.path.join(bundle, pack, 'table.csv')
 tt = os.path.join(target, pack, 'table.csv')
+# evt_151 后续 (2026-12-07): 建表必须带标准表头 — 裸行表会被跨机合并的表头守卫拒合 (P14/P15 四表实证)
+HDR = ('# S_REF=0.010306121 L_REF=0.1146 RHO=1.225 MOMENT_REF=0,0,0\n'
+       'V,alpha,beta,de,da,dr,CL,CD,Cm,CY,Cl,Cn\n')
+if not os.path.isfile(tt) or os.path.getsize(tt) == 0:
+    os.makedirs(os.path.dirname(tt), exist_ok=True)
+    with open(tt, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(HDR)
+elif '# S_REF' not in open(tt, encoding='utf-8', errors='replace').read(300):
+    _body = open(tt, encoding='utf-8', errors='replace').read()
+    with open(tt, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(HDR + _body)
 brows, trows = keys(bt), keys(tt)
 added, skipped, bad = [], 0, 0
 bpack = os.path.join(bundle, pack)
