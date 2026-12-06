@@ -215,6 +215,38 @@ void main_setup() { // dart LBM transient (T2) v2 + F4 osc probe (v3) + v4 assem
 			lbm.u.write_to_device();
 			lbm.rho.write_to_device();
 		}
+		if (getenv("FIELD_DUMP") && (t+SAMPLE)==10000u) { // debug probe (evt_147 follow-up)
+			lbm.u.read_from_device();  // re-enqueue at current t -> fresh
+			lbm.rho.read_from_device();
+			FILE* fd = fopen((OUT+"fielddump_axis.bin").c_str(), "wb");
+			if (fd) {
+				const ulong nC = (ulong)(Ny/2u) + (ulong)Ny*(ulong)(Ny/2u);
+				for (uint x=0u; x<Nx; ++x) {
+					const ulong n = x + Nx*nC;
+					float r = lbm.rho[n], ux = lbm.u.x[n], uy = lbm.u.y[n], uz = lbm.u.z[n];
+					fwrite(&r, sizeof(float), 1, fd);
+					fwrite(&ux, sizeof(float), 1, fd);
+					fwrite(&uy, sizeof(float), 1, fd);
+					fwrite(&uz, sizeof(float), 1, fd);
+				}
+				fclose(fd);
+				const float inv = 1.0f/(float)((ulong)Ny*Nz);
+				for (uint px=0u; px<6u; ++px) { // plane stats: x=0,1,2, Nx/2, Nx-2, Nx-1
+					const uint xq = (px==0u) ? 0u : (px==1u) ? 1u : (px==2u) ? 2u : (px==3u) ? Nx/2u : (px==4u) ? Nx-2u : Nx-1u;
+					double mr=0.0, mx=0.0; float rn=10.0f, rx=0.0f, un=10.0f, ux=0.0f;
+					for (ulong k=0ul; k<(ulong)Ny*Nz; ++k) {
+						const ulong n = (ulong)xq + Nx*k;
+						const float r = lbm.rho[n], uv = lbm.u.x[n];
+						mr += r; mx += uv;
+						if (r<rn) rn = r; if (r>rx) rx = r;
+						if (uv<un) un = uv; if (uv>ux) ux = uv;
+					}
+					printf("FIELDSTAT x=%u rho %+.6f[%.4f..%.4f] ux %+.5f[%.4f..%.4f]\n",
+					       xq, mr*inv, rn, rx, mx*inv, un, ux);
+				}
+				printf("FIELD_DUMP written\n");
+			}
+		}
 		// F4: refresh the upstream face only with the oscillating inflow for the next block.
 		// NOTE: U.x<0 (flow travels toward -x), so the physical inlet is x==Nx-1, NOT x==0.
 		// The design patch said "x==0 inlet" which is backwards for this U convention -> smoke
@@ -237,9 +269,31 @@ void main_setup() { // dart LBM transient (T2) v2 + F4 osc probe (v3) + v4 assem
 		}
 		lbm.update_force_field();
 		const float3 F = lbm.object_force(TYPE_S|TYPE_X);
-		const float3 T = lbm.object_torque(com, TYPE_S|TYPE_X);
+		const float3 T = lbm.object_torque(solid_com, TYPE_S|TYPE_X); // t8debug2: solid_com is in the SAME centered frame as position() (kernel.cpp:824); passing absolute center made the lever arm wrong by Nx/2
 		FILE* g = fopen((OUT+"forces"+TAG+".csv").c_str(), "a");
 		fprintf(g, "%u,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g\n", t+SAMPLE, F.x, F.y, F.z, T.x, T.y, T.z);
 		fclose(g);
+		if (getenv("FIELD_DUMP") && (t+SAMPLE)==10000u) { // t8debug2: sparse F dump for closure analysis
+			lbm.F.read_from_device();
+			FILE* fd = fopen((OUT+"fdump_sparse.bin").c_str(), "wb");
+			if (fd) {
+				ulong cnt = 0ul;
+				const ulong NC = (ulong)Nx*Ny*Nz;
+				for (ulong n=0ul; n<NC; ++n) {
+					const float fx_ = lbm.F.x[n], fy_ = lbm.F.y[n], fz_ = lbm.F.z[n];
+					if (fx_*fx_+fy_*fy_+fz_*fz_ > 1e-20f) {
+						const uchar fl = lbm.flags[n];
+						fwrite(&n, sizeof(ulong), 1, fd);
+						fwrite(&fl, sizeof(uchar), 1, fd);
+						fwrite(&fx_, sizeof(float), 1, fd);
+						fwrite(&fy_, sizeof(float), 1, fd);
+						fwrite(&fz_, sizeof(float), 1, fd);
+						++cnt;
+					}
+				}
+				fclose(fd);
+				printf("FDUMP_SPARSE cells=%llu\n", (unsigned long long)cnt);
+			}
+		}
 	}
 }

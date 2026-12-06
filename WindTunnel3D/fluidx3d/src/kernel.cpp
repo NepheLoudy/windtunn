@@ -1878,6 +1878,11 @@ string opencl_c_container() { return R( // ########################## begin of O
 	neighbors(n, j); // calculate neighbor indices
 	float fhn[def_velocity_set]; // local DDFs
 	load_f(n, fhn, fi, j, t); // perform streaming (part 2)
+	// t8fix (evt_148/149, 2026-12-06): slots pointing to SOLID neighbors hold stale-initialize or
+	// through-the-body misattributed values in static full-solid assemblies (thin fins/rods have many
+	// solid-neighbor directions) -> they poison sum(c*f). Zeroing them leaves exactly the fluid-side
+	// linkwise momentum exchange sum 2*sum(c_i*f_i(fluid)) - each fluid->solid link counted once.
+	for(uint i=0u; i<def_velocity_set; ++i) if(flags[j[i]]&TYPE_S) fhn[i]=0.0f;
 	float Fb=1.0f, fx=0.0f, fy=0.0f, fz=0.0f;
 	calculate_rho_u(fhn, &Fb, &fx, &fy, &fz); // abuse calculate_rho_u() method for calculating force
 	store3(F, n, 2.0f*Fb*(float3)(fx, fy, fz)); // 2x because fi are reflected on solid boundary cells (bounced-back)
