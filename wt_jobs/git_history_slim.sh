@@ -7,7 +7,7 @@
 set -euo pipefail
 TS=$(date '+%Y%m%d_%H%M%S')
 LOG=/d/WindTunnelSuite/wt_jobs/history_slim_$TS.log
-SSH_OPTS="-o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=12 -i $HOME/.ssh/id_ed25519"
+SSH_OPTS="-o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=12"
 exec > >(tee -a "$LOG") 2>&1
 
 echo "=== git history slim: $TS ==="
@@ -29,11 +29,11 @@ echo "  NUC1:";  row_check "lenovo@192.168.137.28" 'wsl -d Ubuntu-24.04 -u root 
 echo "  NUC2:";  row_check "lenovo@192.168.138.50" 'wsl -d Ubuntu -u root -- bash -lc "ps aux | grep -cE \"[f]oamRun|[s]nappy|[r]un_pack\" || true"'
 Q=$(wsl -e bash -lc 'ssh -o BatchMode=yes -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519 qianli@100.90.63.31 "ps aux | grep -cE \"[f]oamRun|[s]nappy|[r]un_pack\" || true"' 2>/dev/null | tail -1)
 echo "  qianli: procs=$Q"; [ "$Q" = "0" ] || FAIL=1
-# 0b. master 表行数 = 55 (collect+verify 已 PASS)
-if [ -f /d/WindTunnelSuite/wt_jobs/P01_FINAL_汇报.md ]; then
-  echo "  P01_FINAL_汇报.md 存在 (收工完成标志)"
+# 0b. 收工确认 (2026-12-07 版): master_final 935 已入库即 collect+verify 完成
+if [ -f /d/WindTunnelSuite/wt_jobs/collect/master_final.csv ]; then
+  echo "  master_final.csv 存在 (935 收官完成标志)"
 else
-  echo "  !! P01_FINAL_汇报.md 不存在 — collect+verify 未完成, 中止"
+  echo "  !! master_final.csv 不存在 — 收官未完成, 中止"
   FAIL=1
 fi
 if [ "$FAIL" = "1" ]; then
@@ -54,7 +54,8 @@ echo "  before: .git=$BEFORE"
 py -3 -m pip install -q git-filter-repo 2>/dev/null || py -3 -m pip install --user -q git-filter-repo
 git filter-repo --force \
   --invert-paths --path wt_jobs/www/poses --path wt_jobs/www/poses_archive \
-  --path wt_jobs/tmp --path wt_jobs/collect --path wt_jobs/MORNING_REPORT_20261119.md
+  --path wt_jobs/tmp --path wt_jobs/MORNING_REPORT_20261119.md
+# (2026-12-07: wt_jobs/collect 从过滤清单移除 — master_final/master_1205/verify_final 是交付正本, 必须保留在谱系里)
 AFTER=$(du -sh .git | cut -f1)
 echo "  after : .git=$AFTER"
 echo "  重写后最新 commit: $(git log --oneline -1)"
@@ -83,9 +84,8 @@ for spec in "192.168.137.28:Ubuntu-24.04:NUC1" "192.168.138.50:Ubuntu:NUC2"; do
   IFS=: read ip distro name <<< "$spec"
   timeout 120 ssh $SSH_OPTS "lenovo@$ip" "wsl -d $distro -u root -- bash -lc 'cd /root/work && mv windtunnel windtunnel_old_slim 2>/dev/null; git clone -q /mnt/d/nuc_relay/windtunn_slim.bundle windtunnel && cd windtunnel && echo \"  $name: \$(git log --oneline -1) | STL=\$(ls openfoam/airframe-sweep/cad/v1/cfd_geom_multi_parallel/*.stl | wc -l)\"'"
 done
-# 4d. qianli (原生 Linux, GitHub 直连或 bundle scp)
-wsl -e bash -lc 'scp -q -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519 /mnt/d/nuc_relay/windtunn_slim.bundle qianli@100.90.63.31:/tmp/' 2>/dev/null
-wsl -e bash -lc 'ssh -o BatchMode=yes -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519 qianli@100.90.63.31 "cd ~/windtunnel && git fetch -q origin 2>/dev/null; git reset -q --hard origin/main 2>/dev/null || (cd ~ && mv windtunnel windtunnel_old_slim && git clone -q /tmp/windtunn_slim.bundle windtunnel); cd ~/windtunnel && echo \"  qianli: \$(git log --oneline -1) | STL=\$(ls openfoam/airframe-sweep/cad/v1/cfd_geom_multi_parallel/*.stl | wc -l)\""' 2>/dev/null
+# 4d. qianli — 2026-12-07: 跳过重建 (~/windtunnel 非克隆工作树, δ 重算运行时依赖其路径; 一致性由 repo_parity md5 保障)
+echo "  qianli: 跳过重建 (工作树在用; parity 由 repo_parity.sh md5 保障)"
 
 # ---------- 5. 验证 ----------
 echo "--- [5] 终验 ---"
