@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """舵效 delta-mode 查表 — 四舵独立角的气动增量叠加 (spec §0.5 舵效查表路线实装)。
 
-数据: delta_table_t1q.csv (10 位形 OpenFOAM L6/L8 @ V20/α0/β0 锚, ET600)。
+数据: delta_table_v5.csv (10 位形 OpenFOAM **SURF5/FIN7 主线口径** @ V20/α0/β0 锚, ET600, 2026-12-07 v5 重算,
+  residual_rel 0.0006~0.0195 — 旧批 t1q (S6/F8, residual 0.056~0.267) 作废归档 delta_table_t1q.csv)。
 模型: ΔC(δ1..δ4) = Σ_i [线性缩放的单舵增量] — 叠加假设+线性缩放,
   CPU d13dd/d24dd 实测对拍 (本模块自测 2) 支持; 原另一重背书「LBM 量级表六连验 <0.02」
   【2026-12-05 作废】——该 LBM 批跑在残缺几何上 (FluidX3D 体素化抹除零件, evt_137),
@@ -17,7 +18,7 @@
 口径与边界 (诚实清单):
 - 锚定域: V20/α0/β0 单锚 (扩姿态走 append-only); |δi|>10° 钳位+警告 (数据极限)
 - 线性缩放假设: |δi|<10° 按比例, 未验证中间角非线性
-- 叠加假设: CPU 级验证见自测 2 (d13dd/d24dd 两点); LBM 级六连验 <0.02 已于 2026-12-05 作废 (evt_137, 勿引用)
+- 叠加假设: CPU 级验证见自测 2/2b (d13dd/d24dd 两点, 新批实测); 旧 LBM 级六连验 <0.02 已于 2026-12-05 作废 (evt_137, 勿引用)
 - 基于力矩参考点 com_B (表头 MOMENT_REF), 与 lookup_aero 同基准
 - fin1..4 = X 布局四舵独立角 (绕 v4 真铰链轴右手正转, delta_cases.csv 口径);
   **spec 的 + 布局 de/da/dr 混控约定不适用此表** (见 dataset_delivery §0.4-4)
@@ -27,7 +28,7 @@ import os
 import warnings
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-DELTA_TABLE_PATH = os.path.join(_HERE, "delta_table_t1q.csv")
+DELTA_TABLE_PATH = os.path.join(_HERE, "delta_table_v5.csv")
 AERO_TABLE_PATH = os.path.join(_HERE, "aero_table.csv")  # S_REF/L_REF 元数据来源
 
 # 回退值 (v4 几何外接圆口径, 历史上与 aero_table 表头同源) — 表头缺失/解析失败时兜底
@@ -71,9 +72,10 @@ def _ref_dims():
         _REFS = dict(_FALLBACK_REFS, mtime=mtime)
     return _REFS
 
-# d0 基线 (T0 表 (20,0,0) 行, 与 delta 批同管线同口径) — 供无主表时的独立降级
-_D0_FALLBACK = {"CL": -0.002568, "CD": 0.139294, "Cm": 0.001337,
-                "CY": -0.001701, "Cl": -0.002267, "Cn": 0.001123}
+# d0 基线 (master_final.csv (20,0,0) 行, 与 delta 批同管线同口径) — 供无主表时的独立降级
+# (2026-12-08 对齐 master_final V20α0β0: 旧值 0.139294 系 T0 时代 d0, 与新基座 0.1439 差 ~0.005 系统偏置)
+_D0_FALLBACK = {"CL": -0.008409, "CD": 0.143943, "Cm": 0.004717,
+                "CY": -0.003182, "Cl": -0.002579, "Cn": 0.002909}
 COEFFS = ("CL", "CD", "Cm", "CY", "Cl", "Cn")
 ANCHOR = {"V": 20.0, "alpha": 0.0, "beta": 0.0}
 DELTA_LIMIT = 10.0  # deg, ±10° 数据极限
@@ -86,7 +88,7 @@ def _load():
     if _TABLE is not None:
         return _TABLE
     if not os.path.exists(DELTA_TABLE_PATH):
-        warnings.warn("delta_table_t1q.csv 不存在 — delta-mode 降级为全零增量", RuntimeWarning, stacklevel=2)
+        warnings.warn("delta_table_v5.csv 不存在 — delta-mode 降级为全零增量", RuntimeWarning, stacklevel=2)
         _TABLE = {}
         return _TABLE
     cfg = {}

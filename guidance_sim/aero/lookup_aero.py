@@ -61,8 +61,10 @@ class AeroTable:
             raise ValueError(f"表行数 {self.coeff.shape[0]} != 网格笛卡尔积 {n_exp}")
         for k in self.KEYS:
             d = np.diff(self.values[k])
-            if len(d) and (np.any(d <= 0) or np.max(d) - np.min(d) > 1e-9):
-                raise ValueError(f"表维度 {k} 须严格升序等距 (三线性插值前提)")
+            # 2026-12-08 放宽等距校验: 935 主表 α 非等距 (失速带 2.5° 加密+核心区 5°)。
+            # 插值核 (_loc) 为局部括点+逐格线性, 天然支持非均匀网格 — 只需严格升序。
+            if len(d) and np.any(d <= 0):
+                raise ValueError(f"表维度 {k} 须严格升序 (局部线性插值前提)")
 
     @classmethod
     def from_csv(cls, path):
