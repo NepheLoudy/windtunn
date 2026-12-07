@@ -3,9 +3,9 @@
 口径 (异源工位 evt_145 核定):
 - B 系 x前/y右/z下 (openfoam/airframe-sweep/post_process.py L9); 升力向上 = −z 方向.
 - 风轴投影: CL = (fx·sinα − fz·cosα)/qS,  CD = −(fx·cosα + fz·sinα)/qS   [fx·sinα 项不可漏, fx 为阻塞巨值时 naive −fz/qS 失真]
-- 力矩: LBM object_torque(com=网格中心=B系原点=COM) 与 RANS MOMENT_REF=0,0,0 同点 → Cm = ty/(qS·L_Lu) 直接可比,
-  **不做 +C×F 平移** (那是 RANS post_process 测量参考点平移的误移植, evt_145 纠正; 旧版此句引用的 "T_rep=T_true−c×F"
-  是 N1 力矩 bug 时代的 CSV 修正, 现行修复版 setup.cpp 无此 bug)。
+- 力矩口径 (evt_149 终审定案): **t7 数据用旧内核跑的, CSV= T_true−c×F (N1 力矩 bug 活体) → t7 力矩须 +c×F 修正**
+  (本工具 v2 曾按 evt_145 的"直取 ty"结论去掉了修正——那个结论被 evt_148/149 推翻; t7 本身已作废, 力矩列仅供考古)。
+  t8 起内核已直修 (object_torque 传 solid_com), t8_compare 直取 ty 无需平移。
 - 换算: lu_per_m = NX/0.2386, qbar = 0.5·rho_lu·V_lbm², S_lu = S_REF·lu_per_m², L_lu = L_REF·lu_per_m (aero_table.csv 头).
 - 域 (setup.cpp L78-96): Ny=Nz=round(Nx·120/220); cpm=Nx/0.2386 → 弹长=域长 100%; 六面 TYPE_E=固定速度盒 (非远场).
 """

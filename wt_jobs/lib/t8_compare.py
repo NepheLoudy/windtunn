@@ -3,7 +3,7 @@
 口径同 t7_compare v2 (evt_145): B系 x前/y右/z下, 风轴 CL=(fx·sinα−fz·cosα)/qS, CD=−(fx·cosα+fz·sinα)/qS,
 Cm=ty/(qS·L_lu) 直取 (object_torque 已关于 COM=MOMENT_REF, 不做平移).
 t8 与 t7 的差别: lu_per_m = CPM (1844.09, 不再 = NX/0.2386); 域 800×384×384; 出口对流, 边距 45%.
-门槛回顾 (t8_queue.sh P0): α=0 |fx|∈(0.5,50), |ty|,|tz|<20.
+门槛回顾 (t8_queue.sh P0 v2): α=0 |fx|∈(0.5,50), |ty|,|tz|<100 (体素阶梯残余力矩底噪, evt_150).
 """
 import csv, io, math, os, sys
 
