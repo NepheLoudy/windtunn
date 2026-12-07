@@ -25,8 +25,8 @@ row_check() { # $1=label $2=cmd
 echo "  desktop:"
 D=$(wsl -e bash -lc 'ps aux | grep -cE "[f]oamRun|[s]nappy|[r]un_pack|[r]un_sweep"' 2>/dev/null || echo "?")
 echo "    procs=$D"; [ "$D" = "0" ] || FAIL=1
-echo "  NUC1:";  row_check "lenovo@192.168.137.28" 'wsl -d Ubuntu-24.04 -u root -- bash -lc "ps aux | grep -cE \"[f]oamRun|[s]nappy|[r]un_pack\" || true"'
-echo "  NUC2:";  row_check "lenovo@192.168.138.50" 'wsl -d Ubuntu -u root -- bash -lc "ps aux | grep -cE \"[f]oamRun|[s]nappy|[r]un_pack\" || true"'
+echo "  NUC1:";  row_check "lenovo@192.168.137.28" "wsl -d Ubuntu-24.04 -u root -- bash /mnt/d/procs0.sh"
+echo "  NUC2:";  row_check "lenovo@192.168.138.50" "wsl -d Ubuntu -u root -- bash /mnt/d/procs0.sh"
 Q=$(wsl -e bash -lc 'ssh -o BatchMode=yes -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519 qianli@100.90.63.31 "ps aux | grep -cE \"[f]oamRun|[s]nappy|[r]un_pack\" || true"' 2>/dev/null | tail -1)
 echo "  qianli: procs=$Q"; [ "$Q" = "0" ] || FAIL=1
 # 0b. 收工确认 (2026-12-07 版): master_final 935 已入库即 collect+verify 完成
