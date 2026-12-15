@@ -1,5 +1,11 @@
 # AUTOPILOT — WindTunnelSuite 自动化推进手册
 
+> **📌 2026-12-15 仓库重构注记**：实物风洞遗产线 (WindTunnel3D/FanSim3D/renders/风洞 case) 已整体迁入
+> `legacy-windtunnel/`；镖体仿真代码迁入 `dart/`。本手册 §1-§7 的规程与任务队列写于风洞遗产活跃期
+> (2026-10)，路径按旧布局——**引用 `openfoam/windtunnel-mrf`、`WindTunnel3D/`、`renders/` 时一律加
+> `legacy-windtunnel/` 前缀**。当前主线=镖体数据集 (见 README.md)，产线规程=
+> docs/task_pack_protocol.md；本手册的无人值守纪律 (§0 铁律) 与记录规范 (§5) 对全部线继续有效。
+
 > 本手册是自动化会话（Cron/无人值守）的**唯一入口**。每次自动推进：读本手册 → 按 §3 队列挑任务 → 按 §4 规程执行 → 按 §5 记录。
 > 人工维护者：曼波。自动化执行者：ZCode 会话（无历史上下文，全靠本文件 + devlog + 代码自包含）。
 
@@ -21,12 +27,12 @@
 wsl -d Ubuntu-24.04 -e bash -c "
 unset FOAM_ETC WM_PROJECT_DIR          # 必须先清 v1912 残留, 再 source v12
 source /opt/openfoam12/etc/bashrc
-cd ~/openfoam/windtunnel-mrf"
+cd ~/openfoam/windtunnel-mrf"  # 真源: legacy-windtunnel/openfoam/windtunnel-mrf
 # decomposeParDict 用 scotch (v12 的 hierarchical 需要 order 键, 已弃用该格式)
 ```
 - 基线 case (`windtunnel-base`) 若需运行：用 **v1912** + `FOAM_ETC=/usr/share/openfoam/etc WM_PROJECT_DIR=/usr/share/openfoam`（与 v12 冲突时分开两个会话跑）。
 - 数据 vault 体检：`bash wt/wt.sh doctor`（未配置 NAS 会给接线指引，见 docs/data-vault.md；vault 未配置时照常干活，只是别删本地 vtk 原件）。
-- case 真源在 `D:\WindTunnelSuite\openfoam\windtunnel-mrf\`（生成器输出），WSL 侧 `~/openfoam/windtunnel-mrf/` 是运行副本。改了生成器后需重建：MATLAB 跑 `gen_openfoam_mrf`（开关 `WT_MRF_OBJ=sphere|cylinder` 控制被测物）→ 同步到 WSL。
+- case 真源在 `D:\WindTunnelSuite\legacy-windtunnel\openfoam\windtunnel-mrf\`（生成器输出，12-15 迁 legacy-windtunnel），WSL 侧 `~/openfoam/windtunnel-mrf/` 是运行副本。改了生成器后需重建：MATLAB 跑 `gen_openfoam_mrf`（开关 `WT_MRF_OBJ=sphere|cylinder` 控制被测物）→ 同步到 WSL。
 
 ## 2. 当前项目状态快照（2026-10-06 #3 轮后）
 
@@ -92,7 +98,7 @@ cd ~/openfoam/windtunnel-mrf"
 - 求解日志统一放 case 的 `logs/`，命名 `log.<what>`。
 - 数字从日志实测提取（grep outletQ/tsMean 末段均值），禁止估算。
 - 需要曼波决策的事项 → 本文件 §6。
-- 渲染出图存 `D:\WindTunnelSuite\renders\of\<日期_内容>\`（**禁止放 case 内的 VTK/——生成器 rmdir 重建 case 会连渲染产物一起删，2026-10-06 抢救过一次**）。
+- 渲染出图存 `D:\WindTunnelSuite\legacy-windtunnel\renders\of\<日期_内容>\`（**禁止放 case 内的 VTK/——生成器 rmdir 重建 case 会连渲染产物一起删，2026-10-06 抢救过一次**）。
 - 大体积 run 产物（vtk 快照海）跑完收敛数据提取后：`bash wt/wt.sh push <dir> --hash` 归档，再视空间 `wt rm <name> --yes` 清本地（vault 未配置前跳过 push、保留本地原件）。
 
 ## 6. 待曼波决策（QUESTIONS）

@@ -70,3 +70,22 @@ verify_tables 六道关：表头 meta 一致 → 表内键唯一 → 跨机键�
 - NP=5 为全机统一配置；NUC1/qianli 有算力富余（利用率 31%/25%），下一批包按机器配 NP
 - endTime 按 **FIN_LEVEL≥8** 抬到 3000 步（residualControl 1e-5 判停；11-19 从 SURF≥6 收窄——曾把 FIN=7 的 T0.5 档误伤进 3000 步口径，每例 190min vs 38min）；组内后续 V 热启动大幅缩短
 - qianli 缺 `merge_master.py`（10-26 老仓库）——它不承担合并，无风险；四机脚本 md5 对拍已 12/12 一致
+
+## 9. 2026-12-15 仓库重构同步清单（产线重启前硬前置）
+
+本仓已重构（guidance_sim→dart/、风洞遗产→legacy-windtunnel/、airframe-sweep 与 wt_jobs 路径不变，
+commit 995d04d/38c5abc）。四机老克隆仍是旧布局，重启产线前逐机执行：
+
+1. **拉取**：`git fetch && git reset --hard origin/main`（产线停机态，无在跑队列可安全重置）。
+   qianli 若 git 不可达走 bundle 中转（校园网白名单老规矩）。
+2. **WSL 运行副本清点**：老克隆里的 `guidance_sim/aero`（RL 查表侧）→ 现为 `dart/aero`；
+   各机 run_sweep 的 `OUT_CSV` 默认值指向 `../../guidance_sim/aero/aero_table.csv` 已在
+   本仓改为 `../../dart/aero/aero_table.csv`——重置后自然生效，无需手工改。
+3. **桌面 schtasks**：`WT_sync`（J1 拉表哨兵）12-15 已禁用——重启产线时恢复：
+   `Enable-ScheduledTask -TaskName 'WT_sync'`；`wt-desktop-push` 已退役保持禁用。
+4. **几何真源核对**：各机 `openfoam/airframe-sweep/cad/v1/cfd_geom_multi_parallel/` 30 件 STL
+   md5 对拍（该目录两代逐字节同，重置后应零 diff）。
+5. **新增工具链可用性**：`wt_jobs/lib/viol_audit.py`（合并守卫新用法：每次合并跑镜像审计）
+   与 `gridA_run.sh`（WT_YSHIFT 钩子）随仓库分发，无需单独部署。
+
+同步完成后跑一次 `py -3 wt_jobs/lib/scan_void_mounts.py`（作废挂载点扫描）确认零报错再点火。
