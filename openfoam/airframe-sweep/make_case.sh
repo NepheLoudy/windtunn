@@ -60,6 +60,12 @@ CYM=$(awk -v a="$Y0" -v b="$Y1" 'BEGIN{printf "%.4f", (a+b)/2}')
 CZM=$(awk -v a="$Z0" -v b="$Z1" 'BEGIN{printf "%.4f", (a+b)/2}')
 Y0D=$(awk -v c="$CYM" -v d="$DY" 'BEGIN{printf "%.4f", c-d}')
 Y1D=$(awk -v c="$CYM" -v d="$DY" 'BEGIN{printf "%.4f", c+d}')
+# 试验 A (evt_169): WT_YSHIFT=<米> 时 Y 域整体平移 (背景网格相对镖体横移, 几何不动) — 网格源裁决用
+if [ -n "${WT_YSHIFT:-}" ]; then
+  Y0D=$(awk -v y="$Y0D" -v s="$WT_YSHIFT" 'BEGIN{printf "%.4f", y+s}')
+  Y1D=$(awk -v y="$Y1D" -v s="$WT_YSHIFT" 'BEGIN{printf "%.4f", y+s}')
+  echo "  [试验A] Y 域平移 +${WT_YSHIFT} m"
+fi
 Z0D=$(awk -v c="$CZM" -v d="$DZ" 'BEGIN{printf "%.4f", c-d}')
 Z1D=$(awk -v c="$CZM" -v d="$DZ" 'BEGIN{printf "%.4f", c+d}')
 # 基础网格: 弦长方向每 4 格一个弹长
