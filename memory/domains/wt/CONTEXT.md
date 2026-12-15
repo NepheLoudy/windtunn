@@ -1,6 +1,11 @@
-<!-- updated: 2026-12-06T03:15:24+0800 (dt) -->
+<!-- updated: 2026-12-15T15:20:00+0800 (dt) -->
 
 # wt 域工作态快照 — 风洞套件工程域
+
+## 现状补（2026-12-15，dt-wt-evt_167）：新镖体几何线
+- **双镖几何真源定稿**：`v2_newdarts/` 三角翼 sanjiao_dart.step（25 solid/365,468 tri/115.2×115.2×218.3mm，弹轴 Z，尾部三排舵翼组 C4 对称）+ 铝龙骨 super **v2**（41 solid/520,210 tri/127×219×127mm，弹轴 Y，对角双板主翼+中段舵机群+四尾角块）。龙骨 v1 归档 `orig_alu_super_v1_archive.step`；v1→v2 改动 = **-X 侧中段三件消失**（3820+2×584 tri，44→41 件）+ 主弹身/双板翼细化，外框 bbox 不变。细节与改动量化表 = `docs/newdarts_cad_pipeline_1215.md`。
+- **🔴 提取管线双雷区入档（渲染连环事故根因）**：①三角化节点必须乘 TopLoc 放置变换（不乘全塌局部原点）；②多 solid 拼接面索引必须加顶点偏移（不加全错线垃圾三角）。**防线 = npz↔报告逐件 bbox 对账；渲染看着基本对不可信**（错线三角贴主体糊假象）。翻案：BRepMesh 拒铺 B 样条翼面系假象（逐件细网格 0 拒铺）。工具 = `wt_jobs/lib/extract_step_v2.py` + `render_step_vtk.py`（VTK offscreen 真遮挡）。经验已入 ZCode 项目记忆 step-assembly-extract-lessons。
+- 渲染验收：V2{sj,alu}_{ISO,SIDE,TOP}.png 六视图曼波过关（12-15）。注意: 若龙骨 v2 进 CFD/LBM 几何链，走 make_case 派生+力验收，别直接量产。
 
 ## 现状（2026-12-05 早，验收第四轮 evt_135~139）
 - **主表：`wt_jobs/collect/master_1205.csv` = 630/935（67.4%）零重复**，全部出自审计过的三机表（无层 + 日志正常收尾 + 表行↔results.json 系数一致）；= master_1203 的 502 行（逐行零变化，RL 快照未被污染）+ 128 新行。剩余 305 例（evt_142 更正：原记 295 系把已入主表的 10 例 P14/P15 V10 重复扣除；qianli 102 / NUC1 100 / NUC2 83 / 桌面 20），ETA≈12-07 上午（桌面兜底未接管 P15g1 则 NUC1 拖到 12-07 下午）。
