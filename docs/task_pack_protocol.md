@@ -79,7 +79,7 @@ commit 995d04d/38c5abc）。四机老克隆仍是旧布局，重启产线前逐�
 1. **拉取**：`git fetch && git reset --hard origin/main`（产线停机态，无在跑队列可安全重置）。
    qianli 若 git 不可达走 bundle 中转（校园网白名单老规矩）。
 2. **WSL 运行副本清点**：老克隆里的 `guidance_sim/aero`（RL 查表侧）→ 现为 `dart/aero`；
-   各机 run_sweep 的 `OUT_CSV` 默认值指向 `../../guidance_sim/aero/aero_table.csv` 已在
+   各机 run_sweep 的 `OUT_CSV` 默认值（旧值 `../../guidance_sim/aero/aero_table.csv`）已在
    本仓改为 `../../dart/aero/aero_table.csv`——重置后自然生效，无需手工改。
 3. **桌面 schtasks**：`WT_sync`（J1 拉表哨兵）12-15 已禁用——重启产线时恢复：
    `Enable-ScheduledTask -TaskName 'WT_sync'`；`wt-desktop-push` 已退役保持禁用。

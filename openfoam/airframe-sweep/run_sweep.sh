@@ -5,7 +5,7 @@
 # 断点可续: 已有 results.json 的工况跳过
 set -euo pipefail
 
-ROOT=${1:?usage: SWEEP_V=... SWEEP_ALPHA=... ./run_sweep.sh <work_root> [nproc]"}
+ROOT=${1:?usage: SWEEP_V=... SWEEP_ALPHA=... ./run_sweep.sh <work_root> [nproc]}
 NP=${2:-12}
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 OUT_CSV=${OUT_CSV:-"$HERE/../../dart/aero/aero_table.csv"}

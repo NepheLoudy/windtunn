@@ -5,7 +5,7 @@
 ## 定位
 
 制导闭环全仿真的 CFD 侧交付 (**曼波/仿真数据集**): 参数化几何 → OpenFOAM v12 扫气 →
-`guidance_sim/aero/aero_table.csv` + 查表参考实现 `guidance_sim/aero/lookup_aero.py`。
+`dart/aero/aero_table.csv` + 查表参考实现 `dart/aero/lookup_aero.py`。
 
 ## 结构
 
