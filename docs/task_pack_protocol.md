@@ -39,7 +39,7 @@ run_pack 内置三道自检（不过不发车）：
 # 各机表汇到 wt_jobs/collect/P01sN_table.csv 后:
 bash sweep_packs/collect.sh <OUT_CSV> <WORK_ROOT...>   # source=包ID, 调 merge_master
 py -3 openfoam/airframe-sweep/verify_tables.py <tables...> \
-    --legacy guidance_sim/aero/aero_table.csv --shards sweep_packs/packs
+    --legacy dart/aero/aero_table.csv --shards sweep_packs/packs
 ```
 
 verify_tables 六道关：表头 meta 一致 → 表内键唯一 → 跨机键零重叠 → 行归属分片 → 物理合理性（CD∈(0,2)、|CL|<3、NaN）→ 与老表对拍（CL/CD 相对差>15% 告警）。

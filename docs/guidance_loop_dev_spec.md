@@ -4,7 +4,7 @@
 > v0.8: 纳入《飞镖闭环仿真方案讨论》(飞书, 杨铠鸣 10-19) — 控制路线改为 **经典 PN/PID 基线 → 优化 A: DAgger (专家=传统导引律) / 优化 B: 残差 RL**, 详见 `docs/control_approach_roadmap.md`; **气动表可信域按该文档的安全阈值扩大为 α/β ∈ [−15°, 15°]、V ∈ [15, 25] m/s (+30 余量)**, 因奖励函数把 α/β>15° 判终止, 策略会贴边界飞; 接口兼容性: 文档 `BaseGuidance.update(obs)->list` 与 §4.5 仿真内口径不冲突, 部署时加适配层。
 > v0.7: 视觉侧确认**外部仿真环境统一 MuJoCo** (物理+渲染, PyBullet 退役); 控制方案双路线记录 — B (PN+PID 参数枚举) 主线保底 / A (swarm 端到端 RL) M4+ 增益蒸馏, 推荐三步走与 CFD 侧硬约束见 `docs/control_approach_roadmap.md`。
 > v0.6: 视觉侧确认环境引擎选用 **MuJoCo** — §5.1.1 选型表 M1-M3 阶段由 PyBullet 内建渲染改为 MuJoCo; 6DOF 物理归属 (sim_core 保留 vs MuJoCo 承载) 与气动力注入约定待对齐会确认, 问题清单见 `docs/mujoco_alignment_questions.md`; **CFD 侧交付物 (§4.1 aero_table.csv / lookup_aero) 引擎无关, 不受此变更影响**。
-> v0.5: sim_core/虚拟相机/占位识别与制导已实现 (Phase 0, 见 guidance_sim/README); 补 los_Bp 注入约定 (§4.5.2); T_WC 已实现。
+> v0.5: sim_core/虚拟相机/占位识别与制导已实现 (Phase 0, 见 dart/README); 补 los_Bp 注入约定 (§4.5.2); T_WC 已实现。
 > v0.4: 补 §4.5.1-4.5.3 控制链路/视觉链路/咬合验证。
 > v0.3: 补 §5.1.1 3D 环境引擎分阶段选型 (PyBullet→Unity/UE→Gazebo 路线, Isaac Sim 因 A 卡排除)。
 > v0.2: 补 §5.2 环境配置从零自举、§5.3 仓库骨架、§8 责任矩阵; 修正 sim_core 状态表述 (待建, 非已建)。
@@ -78,7 +78,7 @@ V[m/s], alpha[deg], beta[deg], de[deg], da[deg], dr[deg], CL, CD, Cm, CY, Cl, Cn
 - 4 舵映射: +字布局约定 δ1/δ2=水平对(差动=滚转, 同向=俯仰), δ3/δ4=垂直对(同向=偏航)。
   `de=(δ1+δ2)/2, da=(δ1−δ2)/2, dr=(δ3+δ4)/2` — 混控细节 Phase 0 与布局一起冻结。
   **v0.97 注**: 真镖体为 X 布局——此 + 布局混控约定**不适用**于舵效数据; 现行舵效走
-  delta-mode 四舵独立角 (fin1..4, `guidance_sim/aero/delta_lookup.py`), 见 `dataset_delivery.md` §0.4-4/§0.5。
+  delta-mode 四舵独立角 (fin1..4, `dart/aero/delta_lookup.py`), 见 `dataset_delivery.md` §0.4-4/§0.5。
 - 算法侧无需直接修改此文件; 制导律调参需要"舵偏效率导数"曲线时向 CFD 侧索取。
 
 ### 4.2 仿真器 sim_core (待建 — 算法侧按附录 §5.2 骨架自举, 接口冻结如下)
@@ -232,7 +232,7 @@ monte_carlo(n=1000, guidance=YourGuidance, detector=YourDetector)
 winget install -e --id Python.Python.3.11        # 或 https://python.org 安装包, 勾选 Add to PATH
 
 # 1) 项目虚拟环境 (仓库根目录下)
-cd D:\WindTunnelSuite\guidance_sim
+cd D:\WindTunnelSuite\dart
 python -m venv .venv
 .venv\Scripts\activate                            # Git Bash 用 source .venv/Scripts/activate
 
@@ -262,7 +262,7 @@ python scripts\selftest_simcore.py                # 6DOF 无控下落 3s, 状态
 ### 5.3 仓库骨架 (已提交, 直接填空)
 
 ```
-guidance_sim\
+dart\
 ├─ requirements.txt
 ├─ aero\aero_table.csv               ← CFD 侧交付 (M0 后到位)
 ├─ sim_core\sim_core.py              ← 待建: 按本文 §4.2 接口; 气动查表参考实现 lookup_aero.py 已给
@@ -284,7 +284,7 @@ guidance_sim\
 D:\WindTunnelSuite\
 ├─ docs\guidance_loop_dev_spec.md   ← 本文
 ├─ docs\legacy-windtunnel\transient_rotation_plan.md  ← (既有, 风洞遗产线) 瞬态旋转调研, 方法论参考
-├─ guidance_sim\                    ← Phase 1 建立: sim_core / detector / guidance / eval
+├─ dart\                    ← Phase 1 建立: sim_core / detector / guidance / eval
 └─ openfoam\                        ← 气动库来源 (gen_* 生成器 + v12 扫气), 算法侧无需改动
 ```
 

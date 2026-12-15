@@ -35,9 +35,9 @@
 
 ### 0.0 一句话状态
 
-**RL 现在就能用**：正本 `guidance_sim/aero/aero_table.csv` = master_final（935 例全量），`delta_table_v5.csv` 舵效层 1 十位形（主线 SURF5/FIN7 口径，residual 0.0006~0.0195），damp 默认路径在（数值 VOID 待重提，见 0.4-②）。端到端冒烟（基座/舵效/阻尼/出域/组合五项）2026-12-08 实测全过。
+**RL 现在就能用**：正本 `dart/aero/aero_table.csv` = master_final（935 例全量），`delta_table_v5.csv` 舵效层 1 十位形（主线 SURF5/FIN7 口径，residual 0.0006~0.0195），damp 默认路径在（数值 VOID 待重提，见 0.4-②）。端到端冒烟（基座/舵效/阻尼/出域/组合五项）2026-12-08 实测全过。
 
-### 0.1 交付物清单（guidance_sim/aero/）
+### 0.1 交付物清单（dart/aero/）
 
 | 文件 | 内容 | 行数/状态 |
 |---|---|---|
@@ -50,7 +50,7 @@
 ### 0.2 五分钟接入（用例 = 2026-12-08 冒烟实测）
 
 ```python
-import sys; sys.path.insert(0, '<repo>/guidance_sim/aero')
+import sys; sys.path.insert(0, '<repo>/dart/aero')
 from lookup_aero import lookup_aero, load_table
 from delta_lookup import delta_forces_B
 
@@ -88,17 +88,17 @@ F = [a+b for a, b in zip(F0, dF)]; M = [a+b for a, b in zip(M0, dM)]  # ⑤ RL �
 
 | 件 | 路径 (qianli / repo) | 角色 |
 |---|---|---|
-| **气动主表** | repo `guidance_sim/aero/aero_table.csv` (546 行 = V∈{20~25}×13α×7β 完整笛卡尔格, δ=0; qianli 全表 647 行含 V15/30 冷备 101 行) | 查表真值 (OpenFOAM L5/L7, ET1500 as-built 口径) |
-| **查表实现** | repo `guidance_sim/aero/lookup_aero.py` | 纯 numpy 引擎无关, 热加载, 出域钳位+警告 |
-| **动导数补偿** | repo `guidance_sim/aero/damp_defaults.json` (+ extract_damp.py 可复现链) | Cmq/Cnr 实装 (Clp=null), damp=None 默认启用 |
-| **舵效表+查表** | repo `guidance_sim/aero/delta_table_t1q.csv` + `delta_lookup.py` (10 位形×L6/L8, 已入库; qianli `~/sweep_delta/` 为产线源) | 舵效增量数据 + delta-mode 查表 (§0.5) |
+| **气动主表** | repo `dart/aero/aero_table.csv` (546 行 = V∈{20~25}×13α×7β 完整笛卡尔格, δ=0; qianli 全表 647 行含 V15/30 冷备 101 行) | 查表真值 (OpenFOAM L5/L7, ET1500 as-built 口径) |
+| **查表实现** | repo `dart/aero/lookup_aero.py` | 纯 numpy 引擎无关, 热加载, 出域钳位+警告 |
+| **动导数补偿** | repo `dart/aero/damp_defaults.json` (+ extract_damp.py 可复现链) | Cmq/Cnr 实装 (Clp=null), damp=None 默认启用 |
+| **舵效表+查表** | repo `dart/aero/delta_table_t1q.csv` + `delta_lookup.py` (10 位形×L6/L8, 已入库; qianli `~/sweep_delta/` 为产线源) | 舵效增量数据 + delta-mode 查表 (§0.5) |
 | **交付文档** | repo `docs/dataset_delivery.md` (本文件) | 口径/限制/责任分工的真源 |
 | **审计链** | repo `devlog/` + `memory/domains/wt/` + 仪表台 (j2_open.bat) | 全程可回放 |
 
 ### 0.2 五分钟接入 (视觉侧 Quickstart)
 
 ```python
-import sys; sys.path.insert(0, "guidance_sim/aero")
+import sys; sys.path.insert(0, "dart/aero")
 from lookup_aero import lookup_aero
 # 输入: V[m/s], alpha/beta[deg], de/da/dr[deg] (δ1..δ4 混控, 见 §0.4)
 # 输出: (F_B, M_B) — B 系 (x前 y右 z下), 力矩绕表头 MOMENT_REF (=占位 com (0,0,0))
@@ -135,7 +135,7 @@ tag,fin1,fin2,fin3,fin4,V,alpha,beta,CL,CD,Cm,CY,Cl,Cn
 d1p,  10,  0,  0,  0, 20, 0, 0, ...
 ```
 - 10 位形 (8 单舵 ±10° + d13dd/d24dd) × (V20, α0, β0) @L6/L8 — 实测组合+叠加模型
-- **delta-mode 已实装**: `guidance_sim/aero/delta_lookup.py` — `delta_coeffs(fin1..4)` 六系数增量 + `delta_forces_B(fin1..4, V, alpha, beta)` B 系增量力
+- **delta-mode 已实装**: `dart/aero/delta_lookup.py` — `delta_coeffs(fin1..4)` 六系数增量 + `delta_forces_B(fin1..4, V, alpha, beta)` B 系增量力
 - 查表策略: **实测组合精确匹配优先** → 未测组合走单舵叠加+线性缩放 — ⚠ **CPU L6/L8 实测 d13dd 叠加偏差 43.7% (超线性增强, LBM 量级表未解析出)** — 未测组合不确定度按 ±45% 理解, 关键组合建议实跑补点 (append-only)
 - fin_2 舵效 CPU 实测非零 (CY=-0.019 与 fin_1 同档) — LBM fin_2 近零为 LBM 口径 artifact (Re/壁干扰), fin_2 可用
 - 差动对 (d13dd/d24dd) **Cl≈0: 差动偏转给偏航/俯仰力偶不给滚转** — 控制律建模须知
@@ -181,7 +181,7 @@ v0.9 声明中的 "CY(β=0)=−0.135 恒定偏置" 已随基准切换**溯源关
 镖体 (南航镖复刻构型, X 布局四板翼 + 四片尾缘舵) 的**定常气动数据库**:
 给定飞行状态 → 查表输出六分量气动力系数, 供 MuJoCo 闭环 (识别→制导→舵机→六自由度) 使用。
 
-**查表签名** (6 维输入, 引擎无关; 实装 `guidance_sim/aero/lookup_aero.py` L261):
+**查表签名** (6 维输入, 引擎无关; 实装 `dart/aero/lookup_aero.py` L261):
 
 ```
 lookup_aero(V, α, β, de, da, dr) → (F_B, M_B)
@@ -250,8 +250,8 @@ lookup_aero(V, α, β, de, da, dr) → (F_B, M_B)
 按需       RL 出域警告 → 补点队列 — 查表热加载, 表更新无需重启训练
 ```
 
-- 表文件: `guidance_sim/aero/aero_table.csv` (append-only 长表)
-- 查表: `guidance_sim/aero/lookup_aero.py` (纯 numpy, **自动热加载**: 文件更新即生效)
+- 表文件: `dart/aero/aero_table.csv` (append-only 长表)
+- 查表: `dart/aero/lookup_aero.py` (纯 numpy, **自动热加载**: 文件更新即生效)
 - 出域行为: clamp 到表边界 + RuntimeWarning — **warning 即补点信号**
 
 ## 5. 对 RL/DAns 路线的三条使用建议
@@ -269,9 +269,9 @@ lookup_aero(V, α, β, de, da, dr) → (F_B, M_B)
 
 | 路径 | 内容 |
 |---|---|
-| `guidance_sim/aero/aero_table.csv` | 气动长表 (**v0.96 起为平行基准+填实几何**; v0.9 红表见下) |
-| `guidance_sim/aero/aero_table_foldedfin_T0.csv` | v0.9 红表归档 (折叠位形 = 全舵满偏 45° 标定点, 勿与蓝表混用) |
-| `guidance_sim/aero/lookup_aero.py` | 查表参考实现 (纯 numpy, 热加载) |
+| `dart/aero/aero_table.csv` | 气动长表 (**v0.96 起为平行基准+填实几何**; v0.9 红表见下) |
+| `dart/aero/aero_table_foldedfin_T0.csv` | v0.9 红表归档 (折叠位形 = 全舵满偏 45° 标定点, 勿与蓝表混用) |
+| `dart/aero/lookup_aero.py` | 查表参考实现 (纯 numpy, 热加载) |
 | `openfoam/airframe-sweep/cad/v1/cfd_parallel/` | **B 系平行基准几何真源** (填实 body + 4 舵零位 STL + assembly: 铰链=孔心精拟合) |
 | `openfoam/airframe-sweep/cad/v1/cfd/` | 旧装配角几何 (红基准存档) + mass_properties (MJCF 在 `geometry/glider.mjcf`) |
 | `openfoam/airframe-sweep/audit_basis_check.py` | A6 基准锚审计 (CY 归零/β镜像/CL_α 漂移三锚) |

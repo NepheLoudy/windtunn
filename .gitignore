@@ -24,9 +24,9 @@
 **/fluidx3d/*.raw
 
 # ==== 工具链安装物 (重装可得) ====
-WindTunnel3D/tools/cmake/
-WindTunnel3D/tools/cmake.zip
-WindTunnel3D/tools/vs_BuildTools.exe
+legacy-windtunnel/WindTunnel3D/tools/cmake/
+legacy-windtunnel/WindTunnel3D/tools/cmake.zip
+legacy-windtunnel/WindTunnel3D/tools/vs_BuildTools.exe
 
 # ==== OpenFOAM case 运行产物 (进库的只有 system/ dict、tools/ 模板脚本、0/ 初始场) ====
 processor*/
@@ -58,6 +58,7 @@ desktop.ini
 
 # ==== guidance_sim ====
 guidance_sim/.venv/
+dart/.venv/
 guidance_sim/records/
 __pycache__/
 

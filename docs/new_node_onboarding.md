@@ -106,7 +106,7 @@ cat "$CASE/smoke_table.csv"
 ### 4.3 对拍验收（**上岗硬门槛**）
 把 `smoke_table.csv` 的六系数与主表同点对照：
 ```bash
-grep '^20.0000,-15.0000,-15.0000' guidance_sim/aero/aero_table.csv
+grep '^20.0000,-15.0000,-15.0000' dart/aero/aero_table.csv
 ```
 | 判据 | 阈值 | 不过怎么办 |
 |---|---|---|
@@ -172,7 +172,7 @@ tail -3 $HOME/sweep_pack_work/<PACK>/g_*/case_*/log.snappy
 ### 6.2 数据纪律
 - 表 **append-only**：只追加不修改历史行
 - **V15/V30 冷备**：旧域数据保留但不参与交付表
-- 交付表 `guidance_sim/aero/aero_table.csv` 必须是**完整笛卡尔积**（缺格会被 `lookup_aero.from_csv` 拒绝）
+- 交付表 `dart/aero/aero_table.csv` 必须是**完整笛卡尔积**（缺格会被 `lookup_aero.from_csv` 拒绝）
 - 每行带 `residual_rel`：未收敛的行要 WARN 标注，消费方自行判断
 
 ### 6.3 依赖耦合（重构时注意）

@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT=${1:?usage: SWEEP_V=... SWEEP_ALPHA=... ./run_sweep.sh <work_root> [nproc]"}
 NP=${2:-12}
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-OUT_CSV=${OUT_CSV:-"$HERE/../../guidance_sim/aero/aero_table.csv"}
+OUT_CSV=${OUT_CSV:-"$HERE/../../dart/aero/aero_table.csv"}
 SWEEP_V=${SWEEP_V:-"15 20 25 30"}
 SWEEP_ALPHA=${SWEEP_ALPHA:-"-5 0 5 10 15"}
 SWEEP_BETA=${SWEEP_BETA:-"0"}

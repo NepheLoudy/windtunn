@@ -7,7 +7,7 @@
     "note": "曼波职责 = 镖体位姿 × 舵面自由度 的气动; 混控归电控仿真侧",
     "angles": "4 片舵独立角 δ1..δ4 (deg), deflect_stl.py --angles '{\"fin_1\":5,...}'",
     "state": "V, alpha, beta + delta[4] → 6 系数 (长表 append)",
-    "table": "guidance_sim/aero/aero_table.csv; RL 期间按需增量补点 (append-only + 热加载)"
+    "table": "dart/aero/aero_table.csv; RL 期间按需增量补点 (append-only + 热加载)"
   },
   "body": {
     "mesh": "body.stl",

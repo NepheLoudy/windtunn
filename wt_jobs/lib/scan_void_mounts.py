@@ -5,7 +5,7 @@ import io, os, re, sys
 ROOT = r'D:\WindTunnelSuite'
 pats = [r'对拍\s*<\s*2', r'六连验', r'失速区正解', r'手性耦合', r'Nx²', r'定常吸引子', r'LBM 时均']
 skip_dirs = ('.git', 'node_modules', 'sweep_pack_work', 'poses', 'vtk', 'collect', 'www', 'tmp')
-roots = ['docs', 'guidance_sim', 'memory', 'wt_jobs', 'openfoam', 'devlog']
+roots = ['docs', 'dart', 'memory', 'wt_jobs', 'openfoam', 'devlog']
 hits = {}
 for r in roots:
     for dp, dn, fn in os.walk(os.path.join(ROOT, r)):

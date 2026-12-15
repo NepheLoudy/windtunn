@@ -6,12 +6,12 @@
 """
 import csv, math, sys, warnings
 import numpy as np
-sys.path.insert(0, r'D:/WindTunnelSuite/guidance_sim/aero')
+sys.path.insert(0, r'D:/WindTunnelSuite/dart/aero')
 import lookup_aero as la
 
 # SRC 可 argv 覆盖; 默认正式表 (四机 P01 合并回正本后直接重跑全表)
 #   usage: py -3 test_lookup_integration.py [SRC_CSV]
-SRC = sys.argv[1] if len(sys.argv) > 1 else r'D:/WindTunnelSuite/guidance_sim/aero/aero_table.csv'
+SRC = sys.argv[1] if len(sys.argv) > 1 else r'D:/WindTunnelSuite/dart/aero/aero_table.csv'
 fails = []
 def check(name, cond, detail=''):
     print(('  OK  ' if cond else '  FAIL'), name, detail)

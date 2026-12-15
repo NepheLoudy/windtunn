@@ -65,7 +65,7 @@ asm = dict(
         note="曼波职责 = 镖体位姿 × 舵面自由度 的气动; 混控归电控仿真侧",
         angles="4 片舵独立角 δ1..δ4 (deg), deflect_stl.py --angles '{\"fin_1\":5,...}'",
         state="V, alpha, beta + delta[4] → 6 系数 (长表 append)",
-        table="guidance_sim/aero/aero_table.csv; RL 期间按需增量补点 (append-only + 热加载)"),
+        table="dart/aero/aero_table.csv; RL 期间按需增量补点 (append-only + 热加载)"),
     body=dict(mesh="body.stl", mass_kg=0.0, com=[0.0, 0.0, 0.0], inertia_diag=[0.0, 0.0, 0.0],
               note="质量/惯量待 Fusion 物理属性或实机称重"),
     control_surfaces=surfaces,

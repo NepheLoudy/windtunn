@@ -6,7 +6,7 @@ ROOT = r'D:\WindTunnelSuite'
 pat = re.compile(r'Cmq|Cnr|动导数|damp_defaults|damp\b')
 warn = re.compile(r'VOID_SOURCE|作废|2026-12-05')
 skip_dirs = ('.git', 'node_modules', 'sweep_pack_work', 'poses', 'vtk', 'collect', 'www', 'tmp', 'out', 'repro')
-roots = ['docs', 'guidance_sim', 'memory', 'wt_jobs', 'openfoam']
+roots = ['docs', 'dart', 'memory', 'wt_jobs', 'openfoam']
 only = sys.argv[1] if len(sys.argv) > 1 else None
 for r in roots:
     for dp, dn, fn in os.walk(os.path.join(ROOT, r)):

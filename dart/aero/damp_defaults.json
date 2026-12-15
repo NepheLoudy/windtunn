@@ -736,7 +736,7 @@
   "qbar_lu": 0.0012500000000000002,
   "qSL2V_w": 19566062.385011837,
   "zoh": "K=sinc(ωT/2) 幅度 + φ=ωT/2 相位反旋转 (setup.cpp L146-172 块首 ZOH); amp_zoh_adj 与 lockin.py 口径一致 (仅幅度)",
-  "generated_by": "guidance_sim/aero/extract_damp.py",
+  "generated_by": "dart/aero/extract_damp.py",
   "caveats": [
    "主口径 = amp_zoh_adj/θ̇_amp (任务卡 11-09 审查定): 入口激励->镖体对流延迟 (~4400 step, psi_f1 mod 2pi ~288° / psi_f2 ~72°, 不确定 ±20°+) 使 As/Ac 正交分解不可标定 (六例 Ac 两频率异号、Cmα/Cnβ 双锚不一致与 psi 混杂一致), 幅度对 psi 不变",
    "符号 = 旋转阻尼物理先验 (负); amp 口径无符号信息, Ac 分解符号不可判定 (同上)",

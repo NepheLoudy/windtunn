@@ -1,6 +1,9 @@
-# guidance_sim — 制导闭环全仿真 (Phase 0)
+# dart — 镖体仿真代码主线 (制导闭环 Phase 0 + 气动查表)
 
-对接文档: `../docs/guidance_loop_dev_spec.md` (v0.8, 接口以文档为准)
+> 2026-12-15 仓库重构: guidance_sim/ → dart/ (镖体主线)。.venv 未迁移 (可重建, 见下),
+> 气动查表在 aero/ 子目录 (lookup_aero 已换读 master_final 935 行)。
+
+对接文档: `../docs/guidance_loop_dev_spec.md` (查表链路: aero/lookup_aero.py) (v0.8, 接口以文档为准)
 控制方案路线: `../docs/control_approach_roadmap.md` (B 参数枚举主线 / A swarm RL 增益, 三步走)
 环境引擎: **MuJoCo** (视觉侧确认, v0.7); MuJoCo 对齐清单: `../docs/mujoco_alignment_questions.md`
 

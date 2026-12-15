@@ -457,7 +457,7 @@ def norm_meta(nc):
         "qbar_lu": nc["qbar_lu"], "qSL2V_w": nc["qSL2V_w"],
         "zoh": "K=sinc(ωT/2) 幅度 + φ=ωT/2 相位反旋转 (setup.cpp L146-172 块首 ZOH); "
                "amp_zoh_adj 与 lockin.py 口径一致 (仅幅度)",
-        "generated_by": "guidance_sim/aero/extract_damp.py",
+        "generated_by": "dart/aero/extract_damp.py",
     }
 
 

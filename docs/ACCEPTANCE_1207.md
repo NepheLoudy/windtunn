@@ -49,7 +49,8 @@ P14 的 V15/16/17_a-25_b5 三例 solver 正常收尾、results.json 在，但表
 - β 镜像 374 对、α 镜像 88 对、α 光滑性 1485 项二阶差分
 - 违例 **99 条全部集中在 |α|≥15° 深失速带的 CY 通道**（另 1 条 CL 同带；even 分量 ≤0.06）
 - **|α|<15°（线性区，RL 主工作区）零违例；光滑性零违例**
-- 定性：深失速带稳态 RANS 锁支不对称（分岔现象家族在 CY 通道的体现，与已知 α±5×β±2.5-5 CD 双簇同族）→ **归入"分支不确定性打标降权"**，不阻塞交付
+- 定性：深失速带稳态 RANS 锁支不对称（分岔现象家族在 CY 通道的体现，与已知 α±5×β±2.5-5 CD 双簇同族）→ **归入"分支不确定性打标降权"**，不阻塞交付  
+  **【2026-12-15 归因修正 evt_168：「分岔锁支」定性作废——两代产线 CY 偏置同号同值复现到 4%，真因=几何 body_01 −y 侧独有 40° 扇区特征。详见 docs/HIGH_ALPHA_AUDIT_1215.md】**
 
 ## 6. 交付注意事项（消费方必读）
 
@@ -63,7 +64,7 @@ P14 的 V15/16/17_a-25_b5 三例 solver 正常收尾、results.json 在，但表
 
 ```bash
 py -3 openfoam/airframe-sweep/verify_tables.py wt_jobs/collect/master_final.csv \
-     --legacy guidance_sim/aero/aero_table.csv --json wt_jobs/collect/verify_final.json
+     --legacy dart/aero/aero_table.csv --json wt_jobs/collect/verify_final.json
 py -3 wt_jobs/lib/phys_check.py wt_jobs/collect/master_final.csv
 py -3 wt_jobs/lib/scan_void_mounts.py            # 作废结论挂载点扫描
 py -3 wt_jobs/lib/scan_damp_mounts.py            # 阻尼导数挂载点扫描

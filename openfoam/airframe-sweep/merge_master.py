@@ -3,7 +3,7 @@
 """merge_master — 多扫气表合并 → master aero_table.csv (E2, 2026-11-03)
 
 为什么存在: T0 蓝表(sweep_t0v2) / T1 高保真表(sweep_t1) 分机分目录生产,
-交付正本是 guidance_sim/aero/aero_table.csv 单文件 — 合并时必须:
+交付正本是 dart/aero/aero_table.csv 单文件 — 合并时必须:
   ①表头元数据重建: S_REF/L_REF/RHO/MOMENT_REF 逐输入一致性核对 (不一致即拒合,
     防 10-31 口径类事故混档)
   ②六键判重 (V,α,β,de,da,dr): 重复键按来源优先级取档, 重复=事故信号要报告

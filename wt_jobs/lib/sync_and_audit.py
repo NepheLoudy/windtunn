@@ -23,7 +23,7 @@ STATE = os.path.join(HERE, 'state')
 WWW = os.path.join(HERE, 'www')
 OUT = os.path.join(HERE, 'out')
 AUDIT_DIR = os.path.join(ROOT, 'openfoam', 'airframe-sweep')
-RED_TABLE = os.path.join(ROOT, 'guidance_sim', 'aero', 'aero_table_foldedfin_T0.csv')
+RED_TABLE = os.path.join(ROOT, 'dart', 'aero', 'aero_table_foldedfin_T0.csv')
 
 QS = 'qianli@100.90.63.31'
 SSH_EXE = r'C:\Windows\System32\OpenSSH\ssh.exe'  # 2026-11-09: Windows 原生 ssh 替代 wsl 包装 — 拉取/探针零 VM 拉起（随唤随停, 曼波定）
