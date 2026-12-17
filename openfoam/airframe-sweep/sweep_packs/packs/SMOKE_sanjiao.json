@@ -1,0 +1,22 @@
+{
+ "pack_id": "SMOKE_sanjiao",
+ "geom_dir": "/root/work/windtunnel/openfoam/airframe-sweep/cad/v2_newdarts/stl_sanjiao",
+ "V": [
+  13
+ ],
+ "groups": [
+  {
+   "alpha": 0.0,
+   "beta": 0.0
+  }
+ ],
+ "cases": 1,
+ "env": {
+  "SURF_LEVEL": 5,
+  "FIN_LEVEL": 7,
+  "BOX_LEVEL": 3,
+  "NP": 4
+ },
+ "priority": 0,
+ "note": "sanjiao: final hinge axis 45deg diagonal U-fork"
+}

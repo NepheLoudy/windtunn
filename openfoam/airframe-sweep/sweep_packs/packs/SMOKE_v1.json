@@ -1,0 +1,22 @@
+{
+ "pack_id": "SMOKE_v1",
+ "geom_dir": "",
+ "V": [
+  13
+ ],
+ "groups": [
+  {
+   "alpha": 0.0,
+   "beta": 0.0
+  }
+ ],
+ "cases": 1,
+ "env": {
+  "SURF_LEVEL": 5,
+  "FIN_LEVEL": 7,
+  "BOX_LEVEL": 3,
+  "NP": 4
+ },
+ "priority": 0,
+ "note": "v1 legacy dart (935-table source)"
+}

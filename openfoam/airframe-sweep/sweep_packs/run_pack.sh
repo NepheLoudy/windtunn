@@ -56,7 +56,9 @@ GROUPS_N=$(pyget 'len(p["groups"])')
 ROOT="$WORK_ROOT/$PACK_ID"
 mkdir -p "$ROOT"
 OUT_CSV="$ROOT/table.csv"
-export GEOM_DIR="$SWEEP_DIR/cad/v1/cfd_geom_multi_parallel"
+# 包级 geom_dir 覆盖 (2026-12-17 三镖架构: 每包可指向自己的 STL 目录; 默认仍=v1 真源)
+PACK_GEOM=$(pyget 'p.get("geom_dir","")' 2>/dev/null || true)
+export GEOM_DIR="${PACK_GEOM:-$SWEEP_DIR/cad/v1/cfd_geom_multi_parallel}"
 
 echo "=== PACK $PACK_ID 领包 $(date '+%F %T') ==="
 echo "groups=$GROUPS_N cases=$CASES V=$SWEEP_V"
