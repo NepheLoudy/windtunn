@@ -29,7 +29,7 @@ for D in 0 10 -10 20 -20; do
     bash /root/subset_one.sh $CASE || { echo SUBSET-FAIL $CASE; continue; }
     sed -i "s/numberOfSubdomains 8;/numberOfSubdomains 6;/" $CASE/system/decomposeParDict
     ( cd $CASE && rm -rf processor* && decomposePar > log.decomposePar 2>&1 )
-    ( cd $CASE && OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 mpirun -iface lo -np 6 foamRun -parallel > log.foamRun 2>&1 )
+    ( cd $CASE && OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 mpirun -np 6 foamRun -parallel > log.foamRun 2>&1 )
     python3 $SW/post_process.py $CASE --mass-props $SW/cad/v1/cfd/mass_properties.json --json $CASE/results.json --out $ROOT/table.csv 2>&1 | tail -1
     echo DONE $CASE
     rm -rf $CASE/processor* $CASE/[1-9]*
