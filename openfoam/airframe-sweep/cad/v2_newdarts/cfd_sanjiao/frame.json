@@ -1,7 +1,7 @@
 {
  "dart": "sanjiao",
  "axes": "-z,+x,-y",
- "p_B = (R · p_STEP_mm) · 1e-3 − com_STEP_m": true,
+ "p_B = R·(p_STEP_mm − com_STEP_mm)·1e-3 (先平移后旋转, 与 apply() 一致)": true,
  "R": [
   [
    0.0,

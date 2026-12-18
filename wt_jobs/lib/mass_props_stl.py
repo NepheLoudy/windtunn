@@ -71,9 +71,10 @@ def part_props(tris):
         cy += (a[1] + b[1] + c[1]) * d6
         cz += (a[2] + b[2] + c[2]) * d6
     V = vol6 / 6.0
-    sgn = 1.0 if V >= 0 else -1.0          # 法向整体内向的件按外向计
+    # 质心公式对绕序不变: vol6 与 cx/cy/cz 同号, 直接除即得真质心 (2026-12-19 verifier 修正:
+    # 旧式乘 sgn 会把内向绕序件的质心翻负)
+    cen = [cx / (4.0 * vol6), cy / (4.0 * vol6), cz / (4.0 * vol6)] if vol6 else [0.0] * 3
     V = abs(V)
-    cen = [sgn * cx / (4.0 * vol6), sgn * cy / (4.0 * vol6), sgn * cz / (4.0 * vol6)] if vol6 else [0.0] * 3
     return V, cen, lo + hi, bad, len(tris)
 
 

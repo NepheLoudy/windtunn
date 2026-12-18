@@ -62,12 +62,22 @@ if [ -z "${WT_ALLOW_OFFAXIS:-}" ] && awk -v x="$EX" -v y="$EY" -v z="$EZ" 'BEGIN
   echo "  正解 = 先 normalize_dart.py 把几何归一到 B 系 (x 前弹轴, 米制, 原点=质心); 故意侧吹用 WT_ALLOW_OFFAXIS=1"
   exit 1
 fi
-# 几何长度单位 (post_process 单位守卫消费): 镖体横向尺寸 0.1~0.3 m → L_ref>=1 只可能是 mm 数值系
+# 几何长度单位 (post_process 单位守卫消费): 与 post_process 同判据 = 参考长度 L_ref (横向尺寸) 量级,
+# 不用 x-extent (长细比大的米制弹 x=1.5m 会被误判成 mm — 2026-12-19 verifier 修正)
+SREF=$(awk -v y0="$Y0" -v y1="$Y1" -v z0="$Z0" -v z1="$Z1" 'BEGIN{
+  dy=y1-y0; dz=z1-z0; d=(dy>dz)?dy:dz; printf "%.9f", 3.141592653589793/4*d*d}')
+LREF=$(awk -v y0="$Y0" -v y1="$Y1" -v z0="$Z0" -v z1="$Z1" 'BEGIN{
+  dy=y1-y0; dz=z1-z0; d=(dy>dz)?dy:dz; printf "%.4f", d}')
 if [ -n "${GEOM_UNIT:-}" ]; then UNIT=$GEOM_UNIT
-elif awk -v l="$L" 'BEGIN{exit !(l>=1)}'; then UNIT=mm; else UNIT=m; fi
+elif awk -v l="$LREF" 'BEGIN{exit !(l>=1)}'; then UNIT=mm; else UNIT=m; fi
 # 力矩参考点 CofR (STL 坐标系, 与几何同单位): 缺省原点 (几何按质心为原点导出时即质心); WT_COFR="x y z" 可指定
 COFRX=0; COFRY=0; COFRZ=0
-if [ -n "${WT_COFR:-}" ]; then read -r COFRX COFRY COFRZ <<<"$WT_COFR"; fi
+if [ -n "${WT_COFR:-}" ]; then
+  read -r COFRX COFRY COFRZ <<<"$WT_COFR"
+  case "$COFRX$COFRY$COFRZ" in
+    ""|*[!0-9.eE+-]*) echo "WT_COFR 格式非法 (需 'x y z'): $WT_COFR"; exit 1;;
+  esac
+fi
 
 # 域: 上游 3L / 下游 6L / 侧向 3L
 XU=$(awk -v x="$X1" -v l="$L" 'BEGIN{printf "%.4f", x+3*l}')
@@ -111,11 +121,7 @@ read -r UX UY UZ <<<"$(awk -v V="$V" -v a="$ALPHA" -v b="$BETA" 'BEGIN{
   printf "%.6f %.6f %.6f", -V*cos(A)*cos(B), -V*sin(B), -V*sin(A)*cos(B) }')"
 KVAL=$(awk -v V="$V" -v I="$I_TURB" 'BEGIN{printf "%.6g", 1.5*(I*V)^2}')
 OMVAL=$(awk -v k="$KVAL" -v l="$L" 'BEGIN{printf "%.6g", sqrt(k)/(0.09^0.25*0.07*l)}')
-# 参考面积/长度: 按几何包围盒取迎流截面积 pi/4 * (横截面特征尺寸)^2
-SREF=$(awk -v y0="$Y0" -v y1="$Y1" -v z0="$Z0" -v z1="$Z1" 'BEGIN{
-  dy=y1-y0; dz=z1-z0; d=(dy>dz)?dy:dz; printf "%.9f", 3.141592653589793/4*d*d}')
-LREF=$(awk -v y0="$Y0" -v y1="$Y1" -v z0="$Z0" -v z1="$Z1" 'BEGIN{
-  dy=y1-y0; dz=z1-z0; d=(dy>dz)?dy:dz; printf "%.4f", d}')
+# 参考面积/长度: 已在弹轴守卫段计算 (SREF/LREF, 迎流截面积 pi/4·d², d=横向最大尺寸)
 
 mkdir -p "$DEST"
 cp -r "$HERE/case_template/." "$DEST/"

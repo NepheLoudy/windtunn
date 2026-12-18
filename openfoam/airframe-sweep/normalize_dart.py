@@ -113,7 +113,9 @@ def props(tris):
         area += 0.5 * math.sqrt(sum(x * x for x in cr))
     s = 1.0 if v6 >= 0 else -1.0
     V = abs(v6) / 6.0
-    cen = [s * cx / (4.0 * v6), s * cy / (4.0 * v6), s * cz / (4.0 * v6)]
+    # 质心公式对绕序不变: v6 与 cx/cy/cz 同号, 直接除即得真质心 (2026-12-19 verifier 修正:
+    # 旧式乘 sgn 会把内向绕序件的质心翻负)
+    cen = [cx / (4.0 * v6), cy / (4.0 * v6), cz / (4.0 * v6)]
     return V, cen, area, lo + hi
 
 
@@ -287,7 +289,7 @@ def main():
 
     frame = {
         "dart": a.dart, "axes": a.axes or P["axes"],
-        "p_B = (R · p_STEP_mm) · 1e-3 − com_STEP_m": True,
+        "p_B = R·(p_STEP_mm − com_STEP_mm)·1e-3 (先平移后旋转, 与 apply() 一致)": True,
         "R": R, "scale_mm_to_m": S_MM2M,
         "com_STEP_mm": [round(x, 6) for x in C_S],
         "volume_mm3": Vtot,

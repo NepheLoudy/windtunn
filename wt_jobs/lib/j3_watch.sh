@@ -10,6 +10,16 @@
 set -u
 ASSIGN=${J3_ASSIGN:-$HOME/j3_assign.txt}
 [ -f "$ASSIGN" ] || { echo "无分配清单 $ASSIGN"; exit 0; }
+# 全局互斥锁 (2026-12-19 verifier 修正: cron / WSL 循环 / 桌面 ssh 三路守望并发时, 双方都看到
+# 「无进程 + n=0」会双发同一包, launches 计数还会互相覆盖) — 抢不到锁直接退出, 下轮再来。
+LOCK_DIR=${J3_LOCK:-${WORK:-$HOME/sweep_pack_work}/.j3_watch.lock}
+mkdir -p "$(dirname "$LOCK_DIR")"
+if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+  # 陈旧锁 (>180s) 接管: 守望本体只做 pgrep+setsid, 正常 <5s; 崩溃残留不能永久堵死补拉
+  if [ -n "$(find "$LOCK_DIR" -maxdepth 0 -newermt '-180 seconds' 2>/dev/null)" ]; then exit 0; fi
+  rmdir "$LOCK_DIR" 2>/dev/null && mkdir "$LOCK_DIR" 2>/dev/null || exit 0
+fi
+trap 'rmdir "$LOCK_DIR" 2>/dev/null' EXIT
 for kv in $(grep -E '^[A-Z_][A-Z0-9_]*=' "$ASSIGN"); do export "$kv"; done
 WORK=${J3_WORK:-$HOME/sweep_pack_work}
 REPO=${J3_REPO:-$HOME/windtunnel}
@@ -24,14 +34,15 @@ PACKS=$(grep -vE '^\s*(#|$)' "$ASSIGN" | grep -v '=')
 now=$(date +%s)
 running=0
 for P in $PACKS; do
-  pgrep -f "run_pack.sh $P " >/dev/null 2>&1 && running=$((running + 1))
+  # pgrep 不带尾随空格 (verifier: 手动 `bash run_pack.sh P` 无 WORK_ROOT 参数时旧模式匹配不到 → 误判死亡重拉)
+  pgrep -f "run_pack.sh $P( |$)" >/dev/null 2>&1 && running=$((running + 1))
 done
 last=0
 [ -f "$STATE/last_launch" ] && last=$(cat "$STATE/last_launch")
 for P in $PACKS; do
   ST="$WORK/$P/status.json"
   if [ -f "$ST" ] && grep -q '"status":"done"' "$ST"; then continue; fi
-  if pgrep -f "run_pack.sh $P " >/dev/null 2>&1; then continue; fi
+  if pgrep -f "run_pack.sh $P( |$)" >/dev/null 2>&1; then continue; fi
   n=0
   [ -f "$STATE/$P.launches" ] && n=$(cat "$STATE/$P.launches")
   if [ "$n" -ge "$MAXL" ]; then
