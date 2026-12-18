@@ -2,6 +2,11 @@
 
 # wt 域工作态快照 — 风洞套件工程域
 
+## 现状补（2026-12-19，dt-wt-evt_182）：判定批基座错误当场抓获 + 新镖 ET 地板
+- **🔴 J3P_v1_* 初版误用折叠舵基座**（cad/v1/cfd，10-29 事故同款病根复发！）：d0 行对 935 表差 CL−0.07~−0.15/CD+0.16~+0.28 实锤 → 正解=cfd_geom_multi_parallel（平行顺流+v4 轴，935 同源）。双机错误批次停+归档 *_foldbase_1219，包改 v1p/，assembly body.meshes 修 26 件分立，重发（9559ec0）。**新通则：新批定义必须与主表跨代对拍后才发车（d0 行=免费一致性探针）**。
+- **sanjiao 轴向 smoke ET600 判读**：管线/参考点闸全过（米制、Cm=−0.0033、res=1.82 守卫正确报警），收敛闸不过（α=0 尾段摆幅≫均值）→ run_pack 包级 ET 地板（env.ET→SWEEP_ET 只抬不降，85ce954）；新镖判定包+SMOKE=1500，v1 保持 935 分档（5a8afc8 更正）。SMOKE 重跑 ET1500 验证中（qianli）。
+- 实况：qianli J3P_v1_dP20（v1p 基座）+ SMOKE_sanjiao ET1500；NUC2 d0/dP10/dM10（v1p 基座）；探针×2 在岗。
+
 ## 现状补（2026-12-19，dt-wt-evt_181）：产线大修 + 新镖坐标系归一 + 判定批重发
 - **🔴 新镖旧 smoke 实为侧向来流**：三角翼弹轴 Z / 龙骨弹轴 Y，而 make_case 来流恒沿 −x——旧 smoke 几何未归一，S/L_ref 还取成弹长。修=**normalize_dart.py**（a334298）：sanjiao axes(-z,+x,-y) / alusuper (-y,+x,+z)，STEP 世界系 mm→B 系 m，原点=体积加权质心（回读校验 1e-6），操纵面按象限 fin_1..4（1:(+y,+z)…），薄壁件 t_eff<2mm 改名 fin_thin_ 吃 FIN_LEVEL，垫片销剔除；归一几何 **cfd_sanjiao/cfd_alusuper 入 git 为 CFD 真源**（含 assembly/mass_properties/frame.json）。make_case 加弹轴守卫（x 非最长维拒建）。
 - **产线修复（6a18fd4）**：post_process 力矩平移符号修正 M(c')=M(c)+(c−c')×F（原反号=模块3预检闸②；v1 com 占位 0 历史表无影响）+ 单位/参考点双守卫（length_unit mm/m + |com−CofR|>3L 拒出表）+ x_layout_mix 通道分解落表 de/da/dr 列；deflect_stl 支持 body.meshes 多件+弹性 helix+mix=null 拒收；test_post_process.py 12 单测过；v1 smoke 回归逐位一致。
