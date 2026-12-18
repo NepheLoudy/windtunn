@@ -82,8 +82,11 @@ for A in $SWEEP_ALPHA; do
           echo "  MESH FAILED — $CASE/log.snappy"; n_fail=$((n_fail+1)); continue; }
         # subsetMesh 剔除封闭腔 (2026-12-17 alusuper smoke 事故: 减重开口框内腔 8 个封闭区 → p 矩阵奇异 FPE;
         # topoSet regionToCell 以 insidePoint 定主区, subsetMesh 剔其余 — 对单连通网格是幂等 no-op)
+        # (2026-12-19 evt_181 修: 子 shell 里不再重复 source /opt/openfoam12/etc/bashrc — 脚本开头已 source 过;
+        #  在 set -u 下重复 source 会因 "ZSH_NAME: unbound variable" 直接杀掉子 shell, NUC2 上全批 SUBSET FAILED。
+        #  环境自适应: 外层按 /opt → ~/OpenFOAM-12 → /usr/lib 三路探测)
         if [ -f "$CASE/system/topoSetDict" ] || cp "$HERE/case_template/system/topoSetDict.subset" "$CASE/system/topoSetDict" 2>/dev/null; then
-          ( cd "$CASE" && source /opt/openfoam12/etc/bashrc 2>/dev/null; unset DISPLAY; export HWLOC_COMPONENTS=-gl; \
+          ( cd "$CASE" && unset DISPLAY; export HWLOC_COMPONENTS=-gl; \
             TOPOMAIN=$(cd "$HERE" && python3 -c "
 import sys, os, struct, glob
 g = sys.argv[1]
