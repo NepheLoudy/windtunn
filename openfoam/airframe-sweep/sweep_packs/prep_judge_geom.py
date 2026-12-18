@@ -35,6 +35,15 @@ def main():
         sys.exit(f"{pj}: 包缺 geom_dir")
     geom = gd if os.path.isabs(gd) else os.path.join(sweep, gd)
 
+    # 破坏性动作前的两道闸 (2026-12-19 事故: 零舵 smoke 包只给了现成 geom_dir, 被 rmtree 清空了
+    # git 里的归一真源几何 cfd_*/): ① 没有 assembly 就什么都不碰; ② 只清理/重建生成区 cad/judge_geom/。
+    asm_path = p.get("assembly", "")
+    if not asm_path:
+        sys.exit(f"{pj}: 包无 assembly — 不是生成型 δ 位形包, prep 拒绝处理 (geom_dir 应为现成几何)")
+    gen_root = os.path.join(sweep, "cad", "judge_geom") + os.sep
+    if not (os.path.abspath(geom) + os.sep).startswith(gen_root):
+        sys.exit(f"{pj}: geom_dir={gd} 不在生成区 cad/judge_geom/ 下 — 拒绝清理/重建真源几何目录")
+
     def resolve(rel):
         return rel if os.path.isabs(rel) else os.path.join(sweep, rel)
 
@@ -45,14 +54,12 @@ def main():
             and len([f for f in stls if f.endswith(".stl")]) >= 5:
         print(f"[prep] {p['pack_id']}: 几何已在且舵角一致 ({key}) → {geom}")
         return 0
-    if os.path.isdir(geom):
-        shutil.rmtree(geom)
-    os.makedirs(geom)
+    os.makedirs(geom, exist_ok=True)
+    for f in stls:                       # 只清本工具产物 (*.stl / .fin), 不 rmtree
+        if f.lower().endswith(".stl") or f == ".fin":
+            os.remove(os.path.join(geom, f))
 
     if all(abs(x) < 1e-9 for x in fin):
-        asm_path = p.get("assembly", "")
-        if not asm_path:
-            sys.exit(f"{pj}: 零舵包缺 assembly (要拷贝它的同目录 STL)")
         src = os.path.dirname(resolve(asm_path))
         n = 0
         for f in sorted(os.listdir(src)):
@@ -61,9 +68,6 @@ def main():
                 n += 1
         print(f"[prep] {p['pack_id']}: 零舵位形 ← 拷贝 {src} ({n} 件 STL)")
     else:
-        asm_path = p.get("assembly", "")
-        if not asm_path:
-            sys.exit(f"{pj}: 带舵包必须给 assembly")
         asm = json.load(open(resolve(asm_path), encoding="utf-8"))
         names = [s["name"] for s in asm["control_surfaces"]]
         if len(names) != 4:
