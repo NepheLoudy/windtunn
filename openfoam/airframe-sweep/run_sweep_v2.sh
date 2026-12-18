@@ -122,6 +122,9 @@ print('%.4f %.4f %.4f' % (lo[0]-1.5*l, c[1], c[2]))" "$GEOM") && \
       ia=$(awk -v a="$A" 'BEGIN{print (a<0?-a:a)}')
       if awk -v a="$ia" 'BEGIN{exit !(a>6.7)}'; then ET=1000; fi
       if awk -v a="$ia" 'BEGIN{exit !(a>13.7)}'; then ET=1500; fi
+      # 包级 ET 地板 (2026-12-19 evt_182: 新镖轴向 smoke α=0 在 600 步未坐稳 Fx 全程/尾段均值差 2.7×,
+      #  v1 分档配方对新镖不够; SWEEP_ET 由 run_pack 从包 env.ET 透传, 只抬不降)
+      if [ -n "${SWEEP_ET:-}" ] && [ "$SWEEP_ET" -gt "$ET" ]; then ET=$SWEEP_ET; fi
       "$HERE/run_solve.sh" "$CASE" "$NP" "$ET" > "$ROOT/log.$tag" 2>&1 || {
         echo "  RUN FAILED — $ROOT/log.$tag"; n_fail=$((n_fail+1)); continue; }
       # 质心文件按镖体选 (2026-12-19 evt_180 修复C): 缺省 v1; run_pack 按包 mass_props 透传 MASS_PROPS
