@@ -1,7 +1,14 @@
-<!-- updated: 2026-12-17T20:10:00+0800 (dt) -->
+<!-- updated: 2026-12-18T01:40:00+0800 (dt) -->
 
 # wt 域工作态快照 — 风洞套件工程域
 
+## 现状补（2026-12-18，dt-wt-evt_177）：模块 3 判定批发车准备
+- **四机实况**：qianli 恢复 (tailscale direct 31.58, 20核/15GB)、NUC2 通 (lenovo@138.50, 12核)、NUC1 未现身、桌面 WSL 9GB 内存不够 v1 大域 snappy (OOM 两次死→v1 移交 qianli)。
+- **🔴 make_case insidePoint 弹轴 bug（三段事故链①）**：旧公式 Px=X1+1.5L/Py=CYM+1.2L 假定弹轴=X——龙骨弹轴=Y 时点 (254,234,152) 飞出 blockMesh 域 → snappy 保 9 个不连通区（双板翼减重开口封闭腔）→ p 矩阵奇异 → DIC/GAMG/smoothSolver 全系 FPE。修=bbox 中心 -x 偏 0.35·L（任意弹轴安全）。
+- **🔴 垫片销 STL 吞噬（事故链②）**：alusuper part_18-21 = 1.5mm 薄盘定位销，snappy 分辨率下被吞 → patch 消失 → forces 引用失败。修=GEOM 剔除（装配定位销非气动面）。
+- **subsetMesh 固化（事故链③）**：topoSet regionToCell(insidePoint) + subsetMesh 主区（剔封闭腔+8 坏单元），已入 run_sweep_v2.sh mesh 段（新镖几何强制走）。
+- **smoke 出数**：sanjiao ✅ CL=0.0069/CD=0.423/Cm=-0.224 (NUC2)；alusuper ✅ CL=0.0014/CD=0.456/Cm=-0.0014/Cn=0.228 偏大待审+末段振荡 0.056 (qianli)；v1 ⏳ qianli 跑中 (body_22 patch 警告非致命)。
+- **判定批 20 例/款**：JUDGE3_v1/sanjiao/alusuper.json 已定义（V=13，α∈{+10,+15,+20,-5}，δ∈{±10,±Dmax}，16 带舵+4 配对零基准）。前置闸门未清：m_pitch 审计/D_max 实测/δ 位形管线（终版轴+形变场→STL）。
 ## 现状补（2026-12-16，dt-wt-evt_174/175）：双镖舵面转轴定轴
 - **🔴 evt_165 销谱坐标作废**：hinge_report.txt 的坐标是 STEP AXIS2_PLACEMENT_3D 原始点未过 TopLoc（侦察 evt_174 实锤，三角翼侧当年有 C4 反推、龙骨侧无修正）；判据链可复用，坐标一律走 extract_step_v2 世界系重提。
 - **🔴 evt_175 定轴版本作废（evt_176 重写）**：12-16 的「Z 轴过摇臂孔」「斜对角(±0.593,±0.593,±0.545)」与龙骨「平行 Y」三个版本全作废（曼波六轮目检连环指正）。终版见下条。
