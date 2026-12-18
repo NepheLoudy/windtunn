@@ -73,10 +73,12 @@ elif awk -v l="$LREF" 'BEGIN{exit !(l>=1)}'; then UNIT=mm; else UNIT=m; fi
 # 力矩参考点 CofR (STL 坐标系, 与几何同单位): 缺省原点 (几何按质心为原点导出时即质心); WT_COFR="x y z" 可指定
 COFRX=0; COFRY=0; COFRZ=0
 if [ -n "${WT_COFR:-}" ]; then
-  read -r COFRX COFRY COFRZ <<<"$WT_COFR"
-  case "$COFRX$COFRY$COFRZ" in
-    ""|*[!0-9.eE+-]*) echo "WT_COFR 格式非法 (需 'x y z'): $WT_COFR"; exit 1;;
-  esac
+  set -- $WT_COFR
+  if [ "$#" -ne 3 ]; then echo "WT_COFR 需恰好 3 个数 (x y z): '$WT_COFR'"; exit 1; fi
+  COFRX=$1; COFRY=$2; COFRZ=$3
+  for v in "$COFRX" "$COFRY" "$COFRZ"; do
+    case "$v" in *[!0-9.eE+-]*|"") echo "WT_COFR 分量非法: '$v'"; exit 1;; esac
+  done
 fi
 
 # 域: 上游 3L / 下游 6L / 侧向 3L
