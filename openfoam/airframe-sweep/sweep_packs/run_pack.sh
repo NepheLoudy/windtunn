@@ -67,9 +67,10 @@ PACK_FIN=$(pyget '",".join(str(x) for x in p.get("fin", []))' 2>/dev/null || tru
 [ -n "$PACK_FIN" ] && export WT_FIN="$PACK_FIN"
 PACK_TAG=$(pyget 'p.get("mix", "")' 2>/dev/null || true)
 [ -n "$PACK_TAG" ] && export WT_TAG="$PACK_ID:$PACK_TAG"
-# δ 位形几何 (2026-12-19 evt_181): 包带 assembly/fin → 发车前按包定义本地生成 (幂等, 舵角标记防旧位形几何混用)
+# δ 位形几何 (2026-12-19 evt_181): 包带 assembly (需要生成 δ 位形几何) → 发车前按包定义本地生成
+# (幂等, 舵角标记防旧位形几何混用)。只给现成 geom_dir 的包 (如归一几何 smoke) 不带 assembly, 不进这一步。
 PACK_ASM=$(pyget 'p.get("assembly","")' 2>/dev/null || true)
-if [ -n "$PACK_ASM" ] || [ -n "$PACK_FIN" ]; then
+if [ -n "$PACK_ASM" ]; then
   python3 "$HERE/prep_judge_geom.py" "$PACK_JSON" || { echo "FATAL: δ 位形几何生成失败 — 拒绝发车"; exit 1; }
 fi
 ( cd "$SWEEP_DIR" && [ -d "$GEOM_DIR" ] && ls "$GEOM_DIR"/*.stl >/dev/null 2>&1 ) || {
