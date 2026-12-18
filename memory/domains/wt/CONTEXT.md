@@ -1,6 +1,16 @@
-<!-- updated: 2026-12-18T01:40:00+0800 (dt) -->
+<!-- updated: 2026-12-19T02:42:00+0800 (dt) -->
 
 # wt 域工作态快照 — 风洞套件工程域
+
+## 现状补（2026-12-19，dt-wt-evt_181）：产线大修 + 新镖坐标系归一 + 判定批重发
+- **🔴 新镖旧 smoke 实为侧向来流**：三角翼弹轴 Z / 龙骨弹轴 Y，而 make_case 来流恒沿 −x——旧 smoke 几何未归一，S/L_ref 还取成弹长。修=**normalize_dart.py**（a334298）：sanjiao axes(-z,+x,-y) / alusuper (-y,+x,+z)，STEP 世界系 mm→B 系 m，原点=体积加权质心（回读校验 1e-6），操纵面按象限 fin_1..4（1:(+y,+z)…），薄壁件 t_eff<2mm 改名 fin_thin_ 吃 FIN_LEVEL，垫片销剔除；归一几何 **cfd_sanjiao/cfd_alusuper 入 git 为 CFD 真源**（含 assembly/mass_properties/frame.json）。make_case 加弹轴守卫（x 非最长维拒建）。
+- **产线修复（6a18fd4）**：post_process 力矩平移符号修正 M(c')=M(c)+(c−c')×F（原反号=模块3预检闸②；v1 com 占位 0 历史表无影响）+ 单位/参考点双守卫（length_unit mm/m + |com−CofR|>3L 拒出表）+ x_layout_mix 通道分解落表 de/da/dr 列；deflect_stl 支持 body.meshes 多件+弹性 helix+mix=null 拒收；test_post_process.py 12 单测过；v1 smoke 回归逐位一致。
+- **hinge JSON 回填 evt_176 终版值**（盘上原是 evt_175 作废值）；helix 场与归档验收版逐点对拍 0.015mm；体积账更正 dV≈0.06%/°（旧 +0.08%@15° 复现不出），边应变 ±2.5%@10°/±5.1%@20°，三角翻转 0@≤10°。
+- **v1 判定批重发（新混控）**：5 纯俯仰包 J3P_v1_{d0,dP10,dM10,dP20,dM20}（qianli 跑 dP20+dM20 / NUC2 跑 d0+dP10+dM10，每包 4α）；prep_judge_geom.py 按包生成 δ 几何（幂等+舵角标记；**事故**：曾把归一真源 cfd_*/ rmtree 清空，已加两道闸=无 assembly 不碰+只清理生成区 judge_geom/）；三重自愈守望（qianli cron×5min / NUC2 WSL 循环 / 桌面 schtask WT_nuc2_j3_guard×10min），纪律=进程不在≠完成只认 status.json done。
+- **NUC2 事故连环**：driver 无声死×3（无留痕→守望补拉）；SUBSET FAILED 全批=set -u 下 subset 子 shell 重复 source bashrc 的 ZSH_NAME 未绑定炸（7db9699 修，qianli 无 /opt 路径故未暴露）；旧 [1,1,1,1] 位形实为纯滚转通道 Cl=−0.031（t1q/v5 两批互证），旧几何封存待裁定是否当滚转通道补跑。
+- **消费侧混控落码（44236e0）**：delta_lookup channels_to_fins/fins_to_channels/delta_forces_channels+自测7；dataset_delivery/dev_spec v0.98 更正。
+- **新镖 δ 管线打通**：两镖纯俯仰+10° 几何生成+渲染目检过（wt_jobs/tmp/render/j3/*.png）；轴向 smoke qianli 跑中（SURF6/FIN7，sanjiao 网格 1.4M 格）。
+- **同步通道**：GitHub 直连超时未推（ahead 21，bundle 通道已同步 qianli/NUC2）；qianli 本地热修 stash 名 pre-evt181 local hotfixes。
 
 ## 现状补（2026-12-18，dt-wt-evt_177）：模块 3 判定批发车准备
 - **四机实况**：qianli 恢复 (tailscale direct 31.58, 20核/15GB)、NUC2 通 (lenovo@138.50, 12核)、NUC1 未现身、桌面 WSL 9GB 内存不够 v1 大域 snappy (OOM 两次死→v1 移交 qianli)。

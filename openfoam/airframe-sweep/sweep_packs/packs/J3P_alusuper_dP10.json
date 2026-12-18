@@ -1,0 +1,44 @@
+{
+ "pack_id": "J3P_alusuper_dP10",
+ "dart": "alusuper",
+ "mix": "pure_pitch",
+ "fin": [
+  10,
+  10,
+  -10,
+  -10
+ ],
+ "assembly": "cad/v2_newdarts/cfd_alusuper/airframe_assembly.json",
+ "geom_dir": "cad/judge_geom/alusuper/dP10",
+ "mass_props": "cad/v2_newdarts/cfd_alusuper/mass_properties_alusuper.json",
+ "V": [
+  13
+ ],
+ "groups": [
+  {
+   "alpha": 10.0,
+   "beta": 0.0
+  },
+  {
+   "alpha": -5.0,
+   "beta": 0.0
+  },
+  {
+   "alpha": 15.0,
+   "beta": 0.0
+  },
+  {
+   "alpha": 20.0,
+   "beta": 0.0
+  }
+ ],
+ "env": {
+  "SURF_LEVEL": 6,
+  "FIN_LEVEL": 7,
+  "BOX_LEVEL": 3,
+  "NP": 6
+ },
+ "cases": 4,
+ "priority": 0,
+ "note": "模块3 第一阶段判定批 alusuper — evt_181: 几何=normalize_dart.py 归一 B 系米制 (原点=质心, CofR=原点=质心); δ 由 assembly 铰链轴生成 (刚体旋转); SURF6/FIN7 (薄壁件 2~3mm); ET 按 |α| 分档; 纯俯仰=[+,+,-,-] (evt_179); 发车前置闸=轴向 smoke 过闸"
+}
