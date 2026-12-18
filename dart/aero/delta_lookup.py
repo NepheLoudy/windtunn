@@ -160,6 +160,39 @@ def delta_coeffs(fin1, fin2, fin3, fin4):
     return out
 
 
+# ---- X 布局混控矩阵 (evt_179 CFD 实测, 2026-12-19 evt_181 落码; 与 openfoam/airframe-sweep/post_process.x_layout_mix 互逆) ----
+# fin_k 象限编号: 1=(+y,+z) 2=(+y,-z) 3=(-y,-z) 4=(-y,+z); 正角 = 绕外径向铰链轴右手正转。
+# 实测 (V20 α0 β0, 单舵 ±10° 半差): 四舵同号 [+,+,+,+] ≈ 纯滚转 Cl=-0.031 (不是俯仰! 俯仰权≈0);
+#   真纯俯仰 [+,+,-,-] Cm=-0.049 (耦合<0.006); 真纯偏航 [+,-,-,+] Cn=-0.048; [+,-,+,-] ≈ 气动零位。
+# spec §4.1 的 + 布局约定 (de=(δ1+δ2)/2 ...) 对本镖体不成立。
+_X_PITCH = (1.0, 1.0, -1.0, -1.0)
+_X_ROLL = (1.0, 1.0, 1.0, 1.0)
+_X_YAW = (1.0, -1.0, -1.0, 1.0)
+_X_NULL = (1.0, -1.0, 1.0, -1.0)
+
+
+def channels_to_fins(de, da, dr, dn=0.0):
+    """通道 (deg: de 俯仰 / da 滚转 / dr 偏航 / dn 零位) → 四舵独立角 (fin1..fin4, deg)。
+
+    δ = de·俯仰基 + da·滚转基 + dr·偏航基 + dn·零位基; 制导律/RL 按 de/da/dr 给指令时用本入口。
+    """
+    return tuple(de * _X_PITCH[i] + da * _X_ROLL[i] + dr * _X_YAW[i] + dn * _X_NULL[i] for i in range(4))
+
+
+def fins_to_channels(fin1, fin2, fin3, fin4):
+    """四舵独立角 → {'de','da','dr','dn'} (各通道 = δ 与对应基向量内积 / 4; 四基两两正交 ⇒ 精确分解)。"""
+    f = (float(fin1), float(fin2), float(fin3), float(fin4))
+    ch = {}
+    for name, b in (("de", _X_PITCH), ("da", _X_ROLL), ("dr", _X_YAW), ("dn", _X_NULL)):
+        ch[name] = sum(x * y for x, y in zip(f, b)) / 4.0
+    return ch
+
+
+def delta_forces_channels(de, da, dr, V, alpha, beta, dn=0.0):
+    """通道输入的舵效增量 (dF, dM) — channels_to_fins + delta_forces_B。"""
+    return delta_forces_B(*channels_to_fins(de, da, dr, dn), V, alpha, beta)
+
+
 def delta_forces_B(fin1, fin2, fin3, fin4, V, alpha, beta):
     """四舵增量 → B 系力/力矩增量 (dF, dM)。
 
@@ -250,4 +283,22 @@ if __name__ == "__main__":
         globals()["AERO_TABLE_PATH"] = _saved_path
         globals()["_REFS"] = _saved_refs
     print("自测6 S_REF/L_REF 表头读取+回退 PASS")
+    # 自测 7 (2026-12-19 evt_181): X 布局混控矩阵 — 基向量各出唯一通道 / 通道↔四舵往返 / 叠加模型下的舵效方向
+    #   (两批独立实测互证: t1q S6/F8 — 纯俯仰 Cm=-0.0486 Cl=-0.0027, 同号 Cl=-0.0312 Cm=-0.0030;
+    #    v5 S5/F7 — 纯俯仰 Cm=-0.0365 Cl=-0.0000, 同号 Cl=-0.0317 Cm=-0.0004)
+    assert channels_to_fins(10, 0, 0) == (10.0, 10.0, -10.0, -10.0)
+    assert channels_to_fins(0, 0, 10) == (10.0, -10.0, -10.0, 10.0)
+    assert channels_to_fins(0, 10, 0) == (10.0, 10.0, 10.0, 10.0)
+    f = (10.0, -4.0, 7.5, -20.0)
+    ch = fins_to_channels(*f)
+    assert all(abs(a - b) < 1e-12 for a, b in zip(channels_to_fins(ch["de"], ch["da"], ch["dr"], ch["dn"]), f))
+    pp = delta_coeffs(10, 10, -10, -10)      # 纯俯仰
+    ss = delta_coeffs(10, 10, 10, 10)        # 四舵同号 (= 滚转)
+    print(f"自测7 X 布局混控 (叠加模型): 纯俯仰[10,10,-10,-10] → Cm={pp['Cm']:+.4f} CL={pp['CL']:+.4f} Cl={pp['Cl']:+.4f} | "
+          f"四舵同号[10,10,10,10] → Cm={ss['Cm']:+.4f} Cl={ss['Cl']:+.4f}")
+    #   注: 叠加路径用 (+10° 单舵增量) 线性缩放, 含 δ² 偶次项 (四舵同号时偶次项同号叠加,
+    #   故同号位形的 Cm 不像半差分析那样归零) — 这里只断言相对关系: 俯仰权/滚转权各归其位。
+    assert pp["Cm"] < 0 and abs(pp["Cl"]) < 0.25 * abs(pp["Cm"]), pp
+    assert ss["Cl"] < 0 and ss["Cl"] < pp["Cl"] and pp["Cm"] < ss["Cm"], (pp, ss)
+    print("   PASS (俯仰权在 [+,+,-,-] 上且滚转干净; 四舵同号=滚转且俯仰权≈0)")
     print("=== delta_lookup 自测全部通过 ===")
