@@ -36,7 +36,7 @@ if lo[0] > 1e8:
             for j in range(3):
                 lo[j]=min(lo[j],p[j]); hi[j]=max(hi[j],p[j])
 l = hi[0]-lo[0]
-print('%.4f %.4f %.4f' % (lo[0]+0.02*l, (lo[1]+hi[1])/2, (lo[2]+hi[2])/2))
+print('%.4f %.4f %.4f' % (lo[0]-0.10, (lo[1]+hi[1])/2, (lo[2]+hi[2])/2))
 PYEOF
 )
 echo "insidePoint=($TOPOMAIN)"
