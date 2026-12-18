@@ -8,8 +8,8 @@
   20,
   20
  ],
- "assembly": "cad/v1/cfd/airframe_assembly.json",
- "geom_dir": "cad/judge_geom/v1/dM20",
+ "assembly": "cad/v1/cfd_geom_multi_parallel/airframe_assembly.json",
+ "geom_dir": "cad/judge_geom/v1p/dM20",
  "mass_props": "cad/v1/cfd/mass_properties.json",
  "V": [
   13
@@ -40,5 +40,5 @@
  },
  "cases": 4,
  "priority": 0,
- "note": "模块3 第一阶段判定批 v1 — evt_179 新混控: 纯俯仰=[+,+,-,-] (fin_k 象限 1:(+y,+z) 2:(+y,-z) 3:(-y,-z) 4:(-y,+z), 正角=绕外径向铰链轴右手正转); 主线口径 SURF5/FIN7/BOX3, ET 按 |α| 分档 600/1000/1500; 规范表=sweep_packs/packs/JUDGE3_v1.json (5 包 = 1 规范包的 5 个 δ 位形)"
+ "note": "模块3 第一阶段判定批 v1 — evt_179 新混控: 纯俯仰=[+,+,-,-] (fin_k 象限 1:(+y,+z) 2:(+y,-z) 3:(-y,-z) 4:(-y,+z), 正角=绕外径向铰链轴右手正转); 主线口径 SURF5/FIN7/BOX3, ET 按 |α| 分档 600/1000/1500; 规范表=sweep_packs/packs/JUDGE3_v1.json (5 包 = 1 规范包的 5 个 δ 位形) | 🔴 12-19 evt_182 修正: 基座=cfd_geom_multi_parallel (平行顺流舵+v4轴, 935表同源) — 旧包误指 cad/v1/cfd (折叠舵基座, 10-29 事故基准), 首批数据作废重发"
 }

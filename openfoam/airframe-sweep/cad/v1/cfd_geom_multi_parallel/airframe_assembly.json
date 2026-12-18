@@ -10,19 +10,35 @@
   "table": "dart/aero/aero_table.csv; RL 期间按需增量补点 (append-only + 热加载)"
  },
  "body": {
-  "mesh": "body.stl",
-  "mass_kg": 0.0,
-  "com": [
-   0.0,
-   0.0,
-   0.0
+  "meshes": [
+   "body_01.stl",
+   "body_02.stl",
+   "body_03.stl",
+   "body_04.stl",
+   "body_05.stl",
+   "body_06.stl",
+   "body_07.stl",
+   "body_08.stl",
+   "body_09.stl",
+   "body_10.stl",
+   "body_11.stl",
+   "body_12.stl",
+   "body_13.stl",
+   "body_14.stl",
+   "body_15.stl",
+   "body_16.stl",
+   "body_17.stl",
+   "body_18.stl",
+   "body_19.stl",
+   "body_20.stl",
+   "body_21.stl",
+   "body_22.stl",
+   "body_23.stl",
+   "body_24.stl",
+   "body_25.stl",
+   "body_26.stl"
   ],
-  "inertia_diag": [
-   0.0,
-   0.0,
-   0.0
-  ],
-  "note": "质量/惯量待 Fusion 物理属性或实机称重"
+  "note": "26 件分立 (build_geometry.py 水密 patch 件); 旧 body.stl 引用无效已修 2026-12-19 evt_182"
  },
  "control_surfaces": [
   {
