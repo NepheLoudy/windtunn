@@ -80,10 +80,11 @@ BY0=$(awk -v c="$CYM" -v l="$L" -v d="$DY" 'BEGIN{printf "%.4f", c-(d<0.9*l?d:0.
 BY1=$(awk -v c="$CYM" -v l="$L" -v d="$DY" 'BEGIN{printf "%.4f", c+(d<0.9*l?d:0.9*l)}')
 BZ0=$(awk -v c="$CZM" -v l="$L" -v d="$DZ" 'BEGIN{printf "%.4f", c-(d<0.9*l?d:0.9*l)}')
 BZ1=$(awk -v c="$CZM" -v l="$L" -v d="$DZ" 'BEGIN{printf "%.4f", c+(d<0.9*l?d:0.9*l)}')
-# 流体内点: 上游偏一侧, 远离一切实体
-Px=$(awk -v x="$X1" -v l="$L" 'BEGIN{printf "%.4f", x+1.5*l}')
-Py=$(awk -v c="$CYM" -v l="$L" 'BEGIN{printf "%.4f", c+1.2*l}')
-Pz=$(awk -v c="$CZM" -v l="$L" 'BEGIN{printf "%.4f", c+1.2*l}')
+# 流体内点: 几何中心沿来流反方向偏移 (2026-12-18 修: 旧公式假定弹轴=X, 龙骨弹轴=Y 时点飞出域,
+# snappy 保留 9 个不连通区 (减重开口封闭腔) -> p 求解 FPE; 新公式 = bbox 中心向 -x 偏 0.35*L, 任意弹轴方向都安全)
+Px=$(awk -v a="$X0" -v b="$X1" -v l="$L" 'BEGIN{printf "%.4f", (a+b)/2 - 0.35*l}')
+Py=$(awk -v a="$Y0" -v b="$Y1" 'BEGIN{printf "%.4f", (a+b)/2}')
+Pz=$(awk -v a="$Z0" -v b="$Z1" 'BEGIN{printf "%.4f", (a+b)/2}')
 
 # 来流矢量: 空气相对弹体 = -V_B, V_B = V(cos a cos b, sin b, sin a cos b)
 read -r UX UY UZ <<<"$(awk -v V="$V" -v a="$ALPHA" -v b="$BETA" 'BEGIN{

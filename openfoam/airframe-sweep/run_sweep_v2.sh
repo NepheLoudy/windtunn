@@ -80,6 +80,35 @@ for A in $SWEEP_ALPHA; do
         echo "  meshing (blockMesh+snappy)..."
         ( cd "$CASE" && blockMesh > log.blockMesh 2>&1 && snappyHexMesh -overwrite > log.snappy 2>&1 ) || {
           echo "  MESH FAILED — $CASE/log.snappy"; n_fail=$((n_fail+1)); continue; }
+        # subsetMesh 剔除封闭腔 (2026-12-17 alusuper smoke 事故: 减重开口框内腔 8 个封闭区 → p 矩阵奇异 FPE;
+        # topoSet regionToCell 以 insidePoint 定主区, subsetMesh 剔其余 — 对单连通网格是幂等 no-op)
+        if [ -f "$CASE/system/topoSetDict" ] || cp "$HERE/case_template/system/topoSetDict.subset" "$CASE/system/topoSetDict" 2>/dev/null; then
+          ( cd "$CASE" && source /opt/openfoam12/etc/bashrc 2>/dev/null; unset DISPLAY; export HWLOC_COMPONENTS=-gl; \
+            TOPOMAIN=$(cd "$HERE" && python3 -c "
+import sys, os, struct, glob
+g = sys.argv[1]
+lo=[1e9]*3; hi=[-1e9]*3
+for f in glob.glob(os.path.join(g,'*.stl')):
+    d=open(f,'rb').read()
+    if d[:5].lower()==b'solid' and b'facet' in d[:400]:
+        pts=[tuple(float(x) for x in l.split()[1:4]) for l in d.decode('utf-8','ignore').splitlines() if l.strip().startswith('vertex')]
+    else:
+        n=struct.unpack('<I',d[80:84])[0]; pts=[]
+        for i in range(n):
+            v=struct.unpack('<12fH', d[84+i*50:84+i*50+50])[3:12]
+            pts += [v[0:3], v[3:6], v[6:9]]
+    for p in pts:
+        for j in range(3):
+            lo[j]=min(lo[j],p[j]); hi[j]=max(hi[j],p[j])
+c=[(lo[j]+hi[j])/2 for j in range(3)]
+l=(hi[0]-lo[0])
+print('%.4f %.4f %.4f' % (c[0]-0.35*l, c[1], c[2]))" "$GEOM") && \
+            sed -i "s|__LOCINMESH__|$TOPOMAIN|" "$CASE/system/topoSetDict" && \
+            topoSet > log.topoSet 2>&1 && \
+            subsetMesh mainRegion -overwrite > log.subset 2>&1 && \
+            echo "  subsetMesh done (closed-cell removal)" ) || {
+            echo "  SUBSET FAILED — $CASE/log.topoSet"; n_fail=$((n_fail+1)); continue; }
+        fi
         group_src="$CASE"
       else
         # clone 失败也须显式计数 (原裸跑: set -e 会整批退出, 分组口径不一致 — 11-19 复审修正)

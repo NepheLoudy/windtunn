@@ -1,0 +1,177 @@
+{
+ "pack_id": "JUDGE3_sanjiao",
+ "cases": [
+  {
+   "case_id": "JUDGE_V13_a+10_d0",
+   "V": 13,
+   "alpha": 10.0,
+   "beta": 0,
+   "delta": 0,
+   "type": "paired_baseline"
+  },
+  {
+   "case_id": "JUDGE_V13_a+10_d+10",
+   "V": 13,
+   "alpha": 10.0,
+   "beta": 0,
+   "delta": 10.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a+10_d-10",
+   "V": 13,
+   "alpha": 10.0,
+   "beta": 0,
+   "delta": -10.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a+10_d+20",
+   "V": 13,
+   "alpha": 10.0,
+   "beta": 0,
+   "delta": 20.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a+10_d-20",
+   "V": 13,
+   "alpha": 10.0,
+   "beta": 0,
+   "delta": -20.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a+15_d0",
+   "V": 13,
+   "alpha": 15.0,
+   "beta": 0,
+   "delta": 0,
+   "type": "paired_baseline"
+  },
+  {
+   "case_id": "JUDGE_V13_a+15_d+10",
+   "V": 13,
+   "alpha": 15.0,
+   "beta": 0,
+   "delta": 10.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a+15_d-10",
+   "V": 13,
+   "alpha": 15.0,
+   "beta": 0,
+   "delta": -10.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a+15_d+20",
+   "V": 13,
+   "alpha": 15.0,
+   "beta": 0,
+   "delta": 20.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a+15_d-20",
+   "V": 13,
+   "alpha": 15.0,
+   "beta": 0,
+   "delta": -20.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a+20_d0",
+   "V": 13,
+   "alpha": 20.0,
+   "beta": 0,
+   "delta": 0,
+   "type": "paired_baseline"
+  },
+  {
+   "case_id": "JUDGE_V13_a+20_d+10",
+   "V": 13,
+   "alpha": 20.0,
+   "beta": 0,
+   "delta": 10.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a+20_d-10",
+   "V": 13,
+   "alpha": 20.0,
+   "beta": 0,
+   "delta": -10.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a+20_d+20",
+   "V": 13,
+   "alpha": 20.0,
+   "beta": 0,
+   "delta": 20.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a+20_d-20",
+   "V": 13,
+   "alpha": 20.0,
+   "beta": 0,
+   "delta": -20.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a-5_d0",
+   "V": 13,
+   "alpha": -5.0,
+   "beta": 0,
+   "delta": 0,
+   "type": "paired_baseline"
+  },
+  {
+   "case_id": "JUDGE_V13_a-5_d+10",
+   "V": 13,
+   "alpha": -5.0,
+   "beta": 0,
+   "delta": 10.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a-5_d-10",
+   "V": 13,
+   "alpha": -5.0,
+   "beta": 0,
+   "delta": -10.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a-5_d+20",
+   "V": 13,
+   "alpha": -5.0,
+   "beta": 0,
+   "delta": 20.0,
+   "type": "deflected"
+  },
+  {
+   "case_id": "JUDGE_V13_a-5_d-20",
+   "V": 13,
+   "alpha": -5.0,
+   "beta": 0,
+   "delta": -20.0,
+   "type": "deflected"
+  }
+ ],
+ "total": 20,
+ "V": [
+  13
+ ],
+ "beta": 0,
+ "note": "module3 stage1 judge batch: 16 deflected + 4 paired zero-baseline",
+ "pending": [
+  "m_pitch audit (3.1)",
+  "D_max measurement (3.3)",
+  "delta-GEOM pipeline (deflect_stl + elastic field)",
+  "\u03b4 \u4f4d\u5f62\u6309\u7ec8\u7248\u8f74 + \u5f62\u53d8\u573a\u7ba1\u7ebf\u751f\u6210 (evt_176 \u8f74)"
+ ]
+}

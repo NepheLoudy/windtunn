@@ -1,0 +1,27 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM
+   \\    /   O peration     |
+    \\/  \\    M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      topoSetDict;
+}
+// 2026-12-17 alusuper smoke 事故固化: 多实体镖体 (减重开口框) snappy 后会残留封闭空气腔,
+// 腔内坏单元 (determinant<0.001) 使 p 矩阵奇异 → DIC/smoothSolver 全系 FPE (evt_177).
+// __LOCINMESH__ = make_case 几何中心沿 -x 偏 0.35L (上游来流区, 必非封闭腔);
+// regionToCell 选出主连通区, subsetMesh 剔除其余封闭腔 — 单连通网格此操作为幂等 no-op.
+actions
+(
+    {
+        name    mainRegion;
+        type    cellSet;
+        action  new;
+        source  regionToCell;
+        insidePoints ((__LOCINMESH__));
+    }
+);
