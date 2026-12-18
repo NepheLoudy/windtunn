@@ -1,0 +1,155 @@
+{
+ "version": "v1.0 (normalize_dart.py, evt_181)",
+ "dart": "alusuper",
+ "frame": "B: x 前弹轴 (飞行方向), y 右, z 下, 右手系; 米制; 原点 = 体积加权质心 (均匀密度几何代理)",
+ "source_step_frame": "STEP v2 世界系 mm, 弹轴 Y (鼻端 -y, 尾组 y 169~189); 装配原点≠质心",
+ "body": {
+  "meshes": [
+   "fin_thin_03.stl",
+   "fin_thin_04.stl",
+   "fin_thin_09.stl",
+   "fin_thin_10.stl",
+   "fin_thin_11.stl",
+   "fin_thin_13.stl",
+   "fin_thin_22.stl",
+   "fin_thin_23.stl",
+   "fin_thin_24.stl",
+   "fin_thin_25.stl",
+   "fin_thin_26.stl",
+   "fin_thin_27.stl",
+   "fin_thin_28.stl",
+   "fin_thin_29.stl",
+   "fin_thin_30.stl",
+   "fin_thin_31.stl",
+   "fin_thin_32.stl",
+   "fin_thin_33.stl",
+   "fin_thin_34.stl",
+   "fin_thin_35.stl",
+   "fin_thin_36.stl",
+   "part_00.stl",
+   "part_01.stl",
+   "part_02.stl",
+   "part_05.stl",
+   "part_06.stl",
+   "part_07.stl",
+   "part_08.stl",
+   "part_12.stl",
+   "part_14.stl",
+   "part_15.stl",
+   "part_16.stl",
+   "part_17.stl"
+  ]
+ },
+ "control_surfaces": [
+  {
+   "name": "fin_1",
+   "mesh": "fin_1.stl",
+   "source_part": "part_38",
+   "hinge_source": "arm2",
+   "hinge_line": [
+    [
+     -0.0891306841212722,
+     0.05552018361634273,
+     0.056360218568499626
+    ],
+    [
+     -0.0891306841212722,
+     0.06966231924007368,
+     0.07050235419223058
+    ]
+   ],
+   "hinge_axis": [
+    0.0,
+    0.7071067811865476,
+    0.7071067811865476
+   ],
+   "range_deg": [
+    -20.0,
+    20.0
+   ]
+  },
+  {
+   "name": "fin_2",
+   "mesh": "fin_2.stl",
+   "source_part": "part_39",
+   "hinge_source": "arm3",
+   "hinge_line": [
+    [
+     -0.0891306841212722,
+     0.05552018361634273,
+     -0.05512378143150037
+    ],
+    [
+     -0.0891306841212722,
+     0.06966231924007368,
+     -0.06926591705523132
+    ]
+   ],
+   "hinge_axis": [
+    0.0,
+    0.7071067811865476,
+    -0.7071067811865476
+   ],
+   "range_deg": [
+    -20.0,
+    20.0
+   ]
+  },
+  {
+   "name": "fin_3",
+   "mesh": "fin_3.stl",
+   "source_part": "part_40",
+   "hinge_source": "arm4",
+   "hinge_line": [
+    [
+     -0.0891306841212722,
+     -0.05596581638365728,
+     -0.05512378143150037
+    ],
+    [
+     -0.0891306841212722,
+     -0.07010795200738823,
+     -0.06926591705523132
+    ]
+   ],
+   "hinge_axis": [
+    0.0,
+    -0.7071067811865476,
+    -0.7071067811865476
+   ],
+   "range_deg": [
+    -20.0,
+    20.0
+   ]
+  },
+  {
+   "name": "fin_4",
+   "mesh": "fin_4.stl",
+   "source_part": "part_37",
+   "hinge_source": "arm1",
+   "hinge_line": [
+    [
+     -0.0891306841212722,
+     -0.05596581638365728,
+     0.056360218568499626
+    ],
+    [
+     -0.0891306841212722,
+     -0.07010795200738823,
+     0.07050235419223058
+    ]
+   ],
+   "hinge_axis": [
+    0.0,
+    -0.7071067811865476,
+    0.7071067811865476
+   ],
+   "range_deg": [
+    -20.0,
+    20.0
+   ]
+  }
+ ],
+ "mix_convention": "X 布局四舵独立角 δk (fin_k 象限 1:(+y,+z) 2:(+y,-z) 3:(-y,-z) 4:(-y,+z), 正角=绕外径向铰链轴右手正转); 通道 = post_process.x_layout_mix: 纯俯仰[+,+,-,-] 纯偏航[+,-,-,+] 纯滚转[+,+,+,+] 零位[+,-,+,-] (v1 evt_179 实测; 新镖同编号约定, 待其单舵数据复核)",
+ "up_hint": "z_B=+z_STEP: 默认 (主气动面 4X 对称, 无可信的上下特征); 待曼波确认"
+}

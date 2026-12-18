@@ -1,0 +1,127 @@
+{
+ "dart": "sanjiao",
+ "axes": "-z,+x,-y",
+ "p_B = (R · p_STEP_mm) · 1e-3 − com_STEP_m": true,
+ "R": [
+  [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  [
+   1.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   -1.0,
+   0.0
+  ]
+ ],
+ "scale_mm_to_m": 0.001,
+ "com_STEP_mm": [
+  0.01379,
+  -0.516076,
+  101.100746
+ ],
+ "volume_mm3": 174992.44437571676,
+ "bbox_STEP_mm": [
+  -57.575618743896484,
+  -57.575618743896484,
+  -28.0,
+  57.575618743896484,
+  57.575618743896484,
+  190.34266662597656
+ ],
+ "bbox_B_m": [
+  -0.08924192190170288,
+  -0.05758940801024437,
+  -0.05809169262647629,
+  0.1291007399559021,
+  0.057561829686164856,
+  0.05705954134464264
+ ],
+ "fins": {
+  "fin_1": {
+   "source": "part_20",
+   "hinge_point_B_m": [
+    -0.070361,
+    0.021206,
+    0.020704
+   ],
+   "hinge_axis_B": [
+    0.0,
+    0.707107,
+    0.707107
+   ]
+  },
+  "fin_2": {
+   "source": "part_21",
+   "hinge_point_B_m": [
+    -0.070361,
+    0.021206,
+    -0.021736
+   ],
+   "hinge_axis_B": [
+    0.0,
+    0.707107,
+    -0.707107
+   ]
+  },
+  "fin_3": {
+   "source": "part_05",
+   "hinge_point_B_m": [
+    -0.070361,
+    -0.021234,
+    -0.021736
+   ],
+   "hinge_axis_B": [
+    0.0,
+    -0.707107,
+    -0.707107
+   ]
+  },
+  "fin_4": {
+   "source": "part_19",
+   "hinge_point_B_m": [
+    -0.070361,
+    -0.021234,
+    0.020704
+   ],
+   "hinge_axis_B": [
+    0.0,
+    -0.707107,
+    0.707107
+   ]
+  }
+ },
+ "part_map_STEP_to_B": {
+  "part_00": "part_00.stl",
+  "part_01": "part_01.stl",
+  "part_02": "fin_thin_02.stl",
+  "part_03": "fin_thin_03.stl",
+  "part_04": "part_04.stl",
+  "part_06": "fin_thin_06.stl",
+  "part_07": "fin_thin_07.stl",
+  "part_08": "fin_thin_08.stl",
+  "part_09": "part_09.stl",
+  "part_10": "fin_thin_10.stl",
+  "part_11": "fin_thin_11.stl",
+  "part_12": "part_12.stl",
+  "part_13": "fin_thin_13.stl",
+  "part_14": "fin_thin_14.stl",
+  "part_15": "part_15.stl",
+  "part_16": "fin_thin_16.stl",
+  "part_17": "fin_thin_17.stl",
+  "part_18": "fin_thin_18.stl",
+  "part_22": "part_22.stl",
+  "part_23": "part_23.stl",
+  "part_24": "fin_thin_24.stl",
+  "part_05": "fin_3.stl",
+  "part_19": "fin_4.stl",
+  "part_20": "fin_1.stl",
+  "part_21": "fin_2.stl"
+ },
+ "up_hint": "z_B=-y_STEP: 鼻段/前身件 part_03 向 -y 侧外扩 (y -30.8~+16.1, 半径 17.8) = 发射钩/滑橇侧 → 判为下; 待曼波确认"
+}

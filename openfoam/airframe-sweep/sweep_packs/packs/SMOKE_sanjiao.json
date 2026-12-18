@@ -1,6 +1,6 @@
 {
  "pack_id": "SMOKE_sanjiao",
- "geom_dir": "/root/work/windtunnel/openfoam/airframe-sweep/cad/v2_newdarts/stl_sanjiao",
+ "geom_dir": "cad/v2_newdarts/cfd_sanjiao",
  "V": [
   13
  ],
@@ -12,11 +12,20 @@
  ],
  "cases": 1,
  "env": {
-  "SURF_LEVEL": 5,
+  "SURF_LEVEL": 6,
   "FIN_LEVEL": 7,
   "BOX_LEVEL": 3,
-  "NP": 4
+  "NP": 6
  },
  "priority": 0,
- "note": "sanjiao: final hinge axis 45deg diagonal U-fork"
+ "note": "sanjiao 轴向 smoke v2: 几何 = normalize_dart.py 归一后的 B 系米制 (x 前弹轴, 原点=体积加权质心); v1 版 (12-17) 喂的是 STEP 世界系原始 STL, 弹轴不沿 X → 实为侧向来流位形 (make_case 弹轴守卫现已拒收)。口径 SURF6/FIN7 (薄壳件 2~3mm, S5 的 1.7mm 格只有 1.5 格厚会漏)",
+ "mass_props": "cad/v2_newdarts/cfd_sanjiao/mass_properties_sanjiao.json",
+ "fin": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "mix": "zero",
+ "version": "v2 axial (2026-12-19 evt_181)"
 }

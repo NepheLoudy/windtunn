@@ -1,0 +1,139 @@
+{
+ "dart": "alusuper",
+ "axes": "-y,+x,+z",
+ "p_B = (R · p_STEP_mm) · 1e-3 − com_STEP_m": true,
+ "R": [
+  [
+   0.0,
+   -1.0,
+   0.0
+  ],
+  [
+   1.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "scale_mm_to_m": 0.001,
+ "com_STEP_mm": [
+  0.222816,
+  80.210316,
+  -0.618219
+ ],
+ "volume_mm3": 147175.36395418196,
+ "bbox_STEP_mm": [
+  -63.49668884277344,
+  -28.0,
+  -63.49668884277344,
+  63.49668884277344,
+  191.010009765625,
+  63.49668884277344
+ ],
+ "bbox_B_m": [
+  -0.11079969257116318,
+  -0.0637195035815239,
+  -0.06287846714258194,
+  0.10821031779050827,
+  0.06327386945486069,
+  0.06411490589380264
+ ],
+ "fins": {
+  "fin_1": {
+   "source": "part_38",
+   "hinge_point_B_m": [
+    -0.089131,
+    0.05552,
+    0.05636
+   ],
+   "hinge_axis_B": [
+    0.0,
+    0.707107,
+    0.707107
+   ]
+  },
+  "fin_2": {
+   "source": "part_39",
+   "hinge_point_B_m": [
+    -0.089131,
+    0.05552,
+    -0.055124
+   ],
+   "hinge_axis_B": [
+    0.0,
+    0.707107,
+    -0.707107
+   ]
+  },
+  "fin_3": {
+   "source": "part_40",
+   "hinge_point_B_m": [
+    -0.089131,
+    -0.055966,
+    -0.055124
+   ],
+   "hinge_axis_B": [
+    0.0,
+    -0.707107,
+    -0.707107
+   ]
+  },
+  "fin_4": {
+   "source": "part_37",
+   "hinge_point_B_m": [
+    -0.089131,
+    -0.055966,
+    0.05636
+   ],
+   "hinge_axis_B": [
+    0.0,
+    -0.707107,
+    0.707107
+   ]
+  }
+ },
+ "part_map_STEP_to_B": {
+  "part_00": "part_00.stl",
+  "part_01": "part_01.stl",
+  "part_02": "part_02.stl",
+  "part_03": "fin_thin_03.stl",
+  "part_04": "fin_thin_04.stl",
+  "part_05": "part_05.stl",
+  "part_06": "part_06.stl",
+  "part_07": "part_07.stl",
+  "part_08": "part_08.stl",
+  "part_09": "fin_thin_09.stl",
+  "part_10": "fin_thin_10.stl",
+  "part_11": "fin_thin_11.stl",
+  "part_12": "part_12.stl",
+  "part_13": "fin_thin_13.stl",
+  "part_14": "part_14.stl",
+  "part_15": "part_15.stl",
+  "part_16": "part_16.stl",
+  "part_17": "part_17.stl",
+  "part_22": "fin_thin_22.stl",
+  "part_23": "fin_thin_23.stl",
+  "part_24": "fin_thin_24.stl",
+  "part_25": "fin_thin_25.stl",
+  "part_26": "fin_thin_26.stl",
+  "part_27": "fin_thin_27.stl",
+  "part_28": "fin_thin_28.stl",
+  "part_29": "fin_thin_29.stl",
+  "part_30": "fin_thin_30.stl",
+  "part_31": "fin_thin_31.stl",
+  "part_32": "fin_thin_32.stl",
+  "part_33": "fin_thin_33.stl",
+  "part_34": "fin_thin_34.stl",
+  "part_35": "fin_thin_35.stl",
+  "part_36": "fin_thin_36.stl",
+  "part_37": "fin_4.stl",
+  "part_38": "fin_1.stl",
+  "part_39": "fin_2.stl",
+  "part_40": "fin_3.stl"
+ },
+ "up_hint": "z_B=+z_STEP: 默认 (主气动面 4X 对称, 无可信的上下特征); 待曼波确认"
+}
