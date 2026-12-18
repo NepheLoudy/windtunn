@@ -102,7 +102,7 @@ for f in glob.glob(os.path.join(g,'*.stl')):
             lo[j]=min(lo[j],p[j]); hi[j]=max(hi[j],p[j])
 c=[(lo[j]+hi[j])/2 for j in range(3)]
 l=(hi[0]-lo[0])
-print('%.4f %.4f %.4f' % (c[0]-0.35*l, c[1], c[2]))" "$GEOM") && \
+print('%.4f %.4f %.4f' % (lo[0]-1.5*l, c[1], c[2]))" "$GEOM") && \
             sed -i "s|__LOCINMESH__|$TOPOMAIN|" "$CASE/system/topoSetDict" && \
             topoSet > log.topoSet 2>&1 && \
             subsetMesh mainRegion -overwrite > log.subset 2>&1 && \
@@ -121,8 +121,9 @@ print('%.4f %.4f %.4f' % (c[0]-0.35*l, c[1], c[2]))" "$GEOM") && \
       if awk -v a="$ia" 'BEGIN{exit !(a>13.7)}'; then ET=1500; fi
       "$HERE/run_solve.sh" "$CASE" "$NP" "$ET" > "$ROOT/log.$tag" 2>&1 || {
         echo "  RUN FAILED — $ROOT/log.$tag"; n_fail=$((n_fail+1)); continue; }
+      # 质心文件按镖体选 (2026-12-19 evt_180 修复C): 缺省 v1; run_pack 按包 mass_props 透传 MASS_PROPS
       python3 "$HERE/post_process.py" "$CASE" \
-              --mass-props "$HERE/cad/v1/cfd/mass_properties.json" \
+              --mass-props "${MASS_PROPS:-$HERE/cad/v1/cfd/mass_properties.json}" \
               --json "$CASE/results.json" --out "$OUT_CSV" || { echo "  POST FAILED"; n_fail=$((n_fail+1)); continue; }
       n_done=$((n_done+1))
       warm_src="$CASE"   # 成功+落表才作热启动源 (clone_case 内部还会再校 residual_rel)

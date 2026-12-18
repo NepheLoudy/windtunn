@@ -80,3 +80,6 @@ wt_jobs/collect/
 wt_jobs/MORNING_REPORT_*.md
 *.tar
 *.tgz
+
+# 判定批 δ 位形几何 (prep_judge_geom.py 每机本地生成, 含 .fin 舵角标记)
+openfoam/airframe-sweep/cad/judge_geom/

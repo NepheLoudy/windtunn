@@ -1,0 +1,44 @@
+{
+ "pack_id": "J3P_v1_dM10",
+ "dart": "v1",
+ "mix": "pure_pitch",
+ "fin": [
+  -10,
+  -10,
+  10,
+  10
+ ],
+ "assembly": "cad/v1/cfd/airframe_assembly.json",
+ "geom_dir": "cad/judge_geom/v1/dM10",
+ "mass_props": "cad/v1/cfd/mass_properties.json",
+ "V": [
+  13
+ ],
+ "groups": [
+  {
+   "alpha": 10.0,
+   "beta": 0.0
+  },
+  {
+   "alpha": -5.0,
+   "beta": 0.0
+  },
+  {
+   "alpha": 15.0,
+   "beta": 0.0
+  },
+  {
+   "alpha": 20.0,
+   "beta": 0.0
+  }
+ ],
+ "env": {
+  "SURF_LEVEL": 5,
+  "FIN_LEVEL": 7,
+  "BOX_LEVEL": 3,
+  "NP": 6
+ },
+ "cases": 4,
+ "priority": 0,
+ "note": "模块3 第一阶段判定批 v1 — evt_179 新混控: 纯俯仰=[+,+,-,-] (fin_k 象限 1:(+y,+z) 2:(+y,-z) 3:(-y,-z) 4:(-y,+z), 正角=绕外径向铰链轴右手正转); 主线口径 SURF5/FIN7/BOX3, ET 按 |α| 分档 600/1000/1500; 规范表=sweep_packs/packs/JUDGE3_v1.json (5 包 = 1 规范包的 5 个 δ 位形)"
+}

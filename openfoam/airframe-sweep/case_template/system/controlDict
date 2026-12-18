@@ -35,7 +35,7 @@ functions
         patches         (__SURFACES_LIST__);
         rho             rhoInf;
         rhoInf          1.225;
-        CofR            (__COFRX__ 0 0);   // 全系统质心 x (make_case.sh 按表元数据写入)
+        CofR            (__COFRX__ __COFRY__ __COFRZ__);   // 力矩参考点 (make_case.sh: 缺省原点=几何质心, WT_COFR 可改)
         pitchAxis       (0 1 0);
     }
 }

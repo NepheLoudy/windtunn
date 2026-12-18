@@ -59,10 +59,26 @@ OUT_CSV="$ROOT/table.csv"
 # 包级 geom_dir 覆盖 (2026-12-17 三镖架构: 每包可指向自己的 STL 目录; 默认仍=v1 真源)
 PACK_GEOM=$(pyget 'p.get("geom_dir","")' 2>/dev/null || true)
 export GEOM_DIR="${PACK_GEOM:-$SWEEP_DIR/cad/v1/cfd_geom_multi_parallel}"
+# 质心文件按镖体选 (2026-12-19 evt_180 修复C: 新镖装配原点≠质心, 吃 v1 占位文件会把阻力臂全计成力矩)
+PACK_MP=$(pyget 'p.get("mass_props","")' 2>/dev/null || true)
+export MASS_PROPS="${PACK_MP:-$SWEEP_DIR/cad/v1/cfd/mass_properties.json}"
+# 带舵包: 四舵独立角 + 位形标签透传给 post_process (落 results.json.fin / 表 de,da,dr 列按 X 布局分解)
+PACK_FIN=$(pyget '",".join(str(x) for x in p.get("fin", []))' 2>/dev/null || true)
+[ -n "$PACK_FIN" ] && export WT_FIN="$PACK_FIN"
+PACK_TAG=$(pyget 'p.get("mix", "")' 2>/dev/null || true)
+[ -n "$PACK_TAG" ] && export WT_TAG="$PACK_ID:$PACK_TAG"
+# δ 位形几何 (2026-12-19 evt_181): 包带 assembly/fin → 发车前按包定义本地生成 (幂等, 舵角标记防旧位形几何混用)
+PACK_ASM=$(pyget 'p.get("assembly","")' 2>/dev/null || true)
+if [ -n "$PACK_ASM" ] || [ -n "$PACK_FIN" ]; then
+  python3 "$HERE/prep_judge_geom.py" "$PACK_JSON" || { echo "FATAL: δ 位形几何生成失败 — 拒绝发车"; exit 1; }
+fi
+( cd "$SWEEP_DIR" && [ -d "$GEOM_DIR" ] && ls "$GEOM_DIR"/*.stl >/dev/null 2>&1 ) || {
+  echo "FATAL: 几何目录无 STL: $GEOM_DIR (相对 $SWEEP_DIR) — 拒绝发车"; exit 1; }
 
 echo "=== PACK $PACK_ID 领包 $(date '+%F %T') ==="
 echo "groups=$GROUPS_N cases=$CASES V=$SWEEP_V"
 echo "SURF=$SURF_LEVEL FIN=$FIN_LEVEL BOX=$BOX_LEVEL NP=$NP"
+echo "geom=$GEOM_DIR  mass_props=$MASS_PROPS  fin=${WT_FIN:-0}  tag=${WT_TAG:-none}"
 echo "root=$ROOT  blockMesh=$(command -v blockMesh)"
 
 cat > "$ROOT/status.json" <<JSON

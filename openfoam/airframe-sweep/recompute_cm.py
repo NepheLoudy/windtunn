@@ -7,13 +7,15 @@ mass_properties.com_B (当前占位 0,0,0 与原点重合)。com 实测后若直
 mass_properties.json, 旧表的 Cm/Cl/Cn 就作废 — 本工具用每工况 results.json
 存的 F_B/M_B + moment_ref (该行当时实际用的参考点) 平移重算, 不用重跑 FVM:
 
-    M_new = M_old + (com_new − com_used) × F_B      (叉积, B 系)
+    M_new = M_old + (com_used − com_new) × F_B      (叉积, B 系)
     再按风轴基重出 CL/CD/CY 与 Cl/Cm/Cn (力不变, 只力矩变)
+  (2026-12-19 evt_181 修符号: 原式 (com_new − com_used)×F 与 M(c')=M(c)+(c−c')×F 相反;
+   与 post_process.shift_moment 同一真源。com 占位 0,0,0 与原点重合期间数值无影响。)
 
 用法:
   python3 recompute_cm.py <sweep_root> <new_mass_properties.json> [--out 表.csv]
 输出默认 <sweep_root>/<原表名>_com.csv (不覆盖原表, 供人工核对后替换)。
-依赖: 仅标准库; 风轴基 import 自同目录 post_process (单一真源)。
+依赖: 仅标准库; 风轴基/力矩平移 import 自同目录 post_process (单一真源)。
 """
 import argparse
 import glob
@@ -22,7 +24,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from post_process import wind_axes  # noqa: E402  (单一真源, 勿在此复刻)
+from post_process import wind_axes, shift_moment  # noqa: E402  (单一真源, 勿在此复刻)
 
 
 def cross(a, b):
@@ -74,8 +76,7 @@ def main():
         F = j["F_B"]
         M = j["M_B"]
         com_used = [float(x) for x in j.get("moment_ref", [0.0, 0.0, 0.0])]
-        d = [com_new[k] - com_used[k] for k in range(3)]
-        M = [M[k] + cross(d, F)[k] for k in range(3)]
+        M = shift_moment(M, F, com_used, com_new)
         V = float(c["V"])
         qS = 0.5 * rho * V * V * S
         qSL = qS * L

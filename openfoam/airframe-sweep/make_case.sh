@@ -51,6 +51,24 @@ PY
 L=$(awk -v a="$X0" -v b="$X1" 'BEGIN{printf "%.6f", b-a}')
 if [ -z "$L" ] || [ "$(awk -v l="$L" 'BEGIN{print (l<=0)?1:0}')" = "1" ]; then echo "包围盒异常"; exit 1; fi
 
+# 弹轴守卫 (2026-12-19 evt_181 新镖 smoke 侧向来流事故): 本脚本来流恒沿 -x (飞行方向 = +x),
+# 包围盒最长维必须是 x。三角翼弹轴 Z / 龙骨弹轴 Y 直接喂进来 = 来流垂直弹轴 — 拒绝建 case;
+# 要先 normalize_dart.py 归一到 B 系。故意侧吹试验显式 WT_ALLOW_OFFAXIS=1。
+EX=$(awk -v a="$X0" -v b="$X1" 'BEGIN{print b-a}')
+EY=$(awk -v a="$Y0" -v b="$Y1" 'BEGIN{print b-a}')
+EZ=$(awk -v a="$Z0" -v b="$Z1" 'BEGIN{print b-a}')
+if [ -z "${WT_ALLOW_OFFAXIS:-}" ] && awk -v x="$EX" -v y="$EY" -v z="$EZ" 'BEGIN{exit !(x < (y>z?y:z) - 1e-9)}'; then
+  echo "弹轴守卫: 包围盒 x 向 ($EX) 不是最长维 (y=$EY z=$EZ) — 来流将垂直于弹轴, 拒绝建 case。"
+  echo "  正解 = 先 normalize_dart.py 把几何归一到 B 系 (x 前弹轴, 米制, 原点=质心); 故意侧吹用 WT_ALLOW_OFFAXIS=1"
+  exit 1
+fi
+# 几何长度单位 (post_process 单位守卫消费): 镖体横向尺寸 0.1~0.3 m → L_ref>=1 只可能是 mm 数值系
+if [ -n "${GEOM_UNIT:-}" ]; then UNIT=$GEOM_UNIT
+elif awk -v l="$L" 'BEGIN{exit !(l>=1)}'; then UNIT=mm; else UNIT=m; fi
+# 力矩参考点 CofR (STL 坐标系, 与几何同单位): 缺省原点 (几何按质心为原点导出时即质心); WT_COFR="x y z" 可指定
+COFRX=0; COFRY=0; COFRZ=0
+if [ -n "${WT_COFR:-}" ]; then read -r COFRX COFRY COFRZ <<<"$WT_COFR"; fi
+
 # 域: 上游 3L / 下游 6L / 侧向 3L
 XU=$(awk -v x="$X1" -v l="$L" 'BEGIN{printf "%.4f", x+3*l}')
 XL=$(awk -v x="$X0" -v l="$L" 'BEGIN{printf "%.4f", x-6*l}')
@@ -80,9 +98,10 @@ BY0=$(awk -v c="$CYM" -v l="$L" -v d="$DY" 'BEGIN{printf "%.4f", c-(d<0.9*l?d:0.
 BY1=$(awk -v c="$CYM" -v l="$L" -v d="$DY" 'BEGIN{printf "%.4f", c+(d<0.9*l?d:0.9*l)}')
 BZ0=$(awk -v c="$CZM" -v l="$L" -v d="$DZ" 'BEGIN{printf "%.4f", c-(d<0.9*l?d:0.9*l)}')
 BZ1=$(awk -v c="$CZM" -v l="$L" -v d="$DZ" 'BEGIN{printf "%.4f", c+(d<0.9*l?d:0.9*l)}')
-# 流体内点: 几何中心沿来流反方向偏移 (2026-12-18 修: 旧公式假定弹轴=X, 龙骨弹轴=Y 时点飞出域,
-# snappy 保留 9 个不连通区 (减重开口封闭腔) -> p 求解 FPE; 新公式 = bbox 中心向 -x 偏 0.35*L, 任意弹轴方向都安全)
-Px=$(awk -v a="$X0" -v b="$X1" -v l="$L" 'BEGIN{printf "%.4f", (a+b)/2 - 0.35*l}')
+# 流体内点 (snappy locationInMesh): bbox 鼻端再往上游 1.5L 的轴线上 — 上游自由流区, 任意弹长都安全
+# (2026-12-18/19 两修: 旧公式 "bbox 中心 -x 0.35L" 假定弹轴=X 且点贴近鼻尖, 弹轴不沿 X 时点落几何内 →
+#  snappy 保留多个不连通区 → p 奇异 FPE。域上游段长 3L, 取其中点。)
+Px=$(awk -v a="$X0" -v l="$L" 'BEGIN{printf "%.4f", a-1.5*l}')
 Py=$(awk -v a="$Y0" -v b="$Y1" 'BEGIN{printf "%.4f", (a+b)/2}')
 Pz=$(awk -v a="$Z0" -v b="$Z1" 'BEGIN{printf "%.4f", (a+b)/2}')
 
@@ -92,7 +111,6 @@ read -r UX UY UZ <<<"$(awk -v V="$V" -v a="$ALPHA" -v b="$BETA" 'BEGIN{
   printf "%.6f %.6f %.6f", -V*cos(A)*cos(B), -V*sin(B), -V*sin(A)*cos(B) }')"
 KVAL=$(awk -v V="$V" -v I="$I_TURB" 'BEGIN{printf "%.6g", 1.5*(I*V)^2}')
 OMVAL=$(awk -v k="$KVAL" -v l="$L" 'BEGIN{printf "%.6g", sqrt(k)/(0.09^0.25*0.07*l)}')
-COFR=0    # 几何已按质心为原点导出
 # 参考面积/长度: 按几何包围盒取迎流截面积 pi/4 * (横截面特征尺寸)^2
 SREF=$(awk -v y0="$Y0" -v y1="$Y1" -v z0="$Z0" -v z1="$Z1" 'BEGIN{
   dy=y1-y0; dz=z1-z0; d=(dy>dz)?dy:dz; printf "%.9f", 3.141592653589793/4*d*d}')
@@ -146,7 +164,9 @@ PY
 sub "__UINF__" "$UX $UY $UZ" "$DEST/0/U"
 sub "__KVAL__" "$KVAL" "$DEST/0/k";        sub "__KIN__" "$KVAL" "$DEST/0/k"
 sub "__OMEGAVAL__" "$OMVAL" "$DEST/0/omega"; sub "__OMEGAIN__" "$OMVAL" "$DEST/0/omega"
-sub "__COFRX__" "$COFR" "$DEST/system/controlDict"
+sub "__COFRX__" "$COFRX" "$DEST/system/controlDict"
+sub "__COFRY__" "$COFRY" "$DEST/system/controlDict"
+sub "__COFRZ__" "$COFRZ" "$DEST/system/controlDict"
 sub "__BOXMIN__" "$BX0 $BY0 $BZ0" "$DEST/system/snappyHexMeshDict"
 sub "__BOXMAX__" "$BX1 $BY1 $BZ1" "$DEST/system/snappyHexMeshDict"
 sub "__LOCINMESH__" "$Px $Py $Pz" "$DEST/system/snappyHexMeshDict"
@@ -180,12 +200,13 @@ rho=$RHO
 S_ref=$SREF
 L_ref=$LREF
 L_turb=$(awk -v l="$L" 'BEGIN{printf "%.4f", 0.07*l}')
-CofR=$COFR
+CofR=($COFRX $COFRY $COFRZ)
+length_unit=$UNIT
 geom_dir=$GEOM
 surfaces=$LIST
 EOF
 
 echo "case -> $DEST"
-echo "  geom L=${L}m  surfaces: $LIST"
+echo "  geom L=${L}m unit=$UNIT x-extent=${EX} (弹轴守卫过)  surfaces: $LIST"
 echo "  U_inlet=($UX, $UY, $UZ)  k=$KVAL omega=$OMVAL"
 echo "  block ${NX}x${NY}x${NZ}, 域 x[$XL,$XU] y[$Y0D,$Y1D] z[$Z0D,$Z1D]"
