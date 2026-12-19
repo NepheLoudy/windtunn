@@ -2,6 +2,10 @@
 
 # wt 域工作态快照 — 风洞套件工程域
 
+## 现状补（2026-12-19，dt-wt-evt_183）：龙骨 v3 换源
+- 曼波小改版 `orig_alu_super.step`（v3）：CAD 级 npz 对账（同弦高，权威）= 41↔41 件、唯一变更 #23 前段静件（z+0.42mm/dV−3.4%），可动件链 #05-08/#14-17/#37-40 逐位不变 ✓。**教训：版本对账必须同弦高同管线，CAD 级优先于 STL 级**（STL 级 ±0.6% 差是三角化参数噪声）。
+- `step_to_stl_parts.py` 入库（补一次性脚本未入库账）；cfd_alusuper v3 重出+目检过；J3P_alusuper_* 经 prep 自动吃 v3；v2 STEP 归档 _archive/（gitignore，本机留档）。NUC2 在跑 SMOKE_alusuper=v2（管线闸仍有效），判定批基线等 v3 smoke。commit 81bed14 双机同步。
+
 ## 现状补（2026-12-19，dt-wt-evt_182）：判定批基座错误当场抓获 + 新镖 ET 地板
 - **🔴 J3P_v1_* 初版误用折叠舵基座**（cad/v1/cfd，10-29 事故同款病根复发！）：d0 行对 935 表差 CL−0.07~−0.15/CD+0.16~+0.28 实锤 → 正解=cfd_geom_multi_parallel（平行顺流+v4 轴，935 同源）。双机错误批次停+归档 *_foldbase_1219，包改 v1p/，assembly body.meshes 修 26 件分立，重发（9559ec0）。**新通则：新批定义必须与主表跨代对拍后才发车（d0 行=免费一致性探针）**。
 - **sanjiao 轴向 smoke ET600 判读**：管线/参考点闸全过（米制、Cm=−0.0033、res=1.82 守卫正确报警），收敛闸不过（α=0 尾段摆幅≫均值）→ run_pack 包级 ET 地板（env.ET→SWEEP_ET 只抬不降，85ce954）；新镖判定包+SMOKE=1500，v1 保持 935 分档（5a8afc8 更正）。SMOKE 重跑 ET1500 验证中（qianli）。
