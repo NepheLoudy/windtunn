@@ -42,7 +42,7 @@ PRESETS = {
         step_axis="Z (鼻端 -z, 帆/尾组 z 154~190)",
     ),
     "alusuper": dict(
-        stl_dir="cad/v2_newdarts/stl_alusuper", out="cad/v2_newdarts/cfd_alusuper",
+        stl_dir="cad/v2_newdarts/stl_alusuper_v3", out="cad/v2_newdarts/cfd_alusuper",   # v3 (12-19 小改: 仅 #23 前段静件, 可动件逐位不变)
         axes="-y,+x,+z",            # x_B=-y_S (鼻端 -y)  y_B=+x_S  z_B=+z_S
         up_hint="z_B=+z_STEP: 默认 (主气动面 4X 对称, 无可信的上下特征); 待曼波确认",
         fins=["part_37", "part_38", "part_39", "part_40"],
