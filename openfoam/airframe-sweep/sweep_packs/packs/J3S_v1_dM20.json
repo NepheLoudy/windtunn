@@ -1,0 +1,46 @@
+{
+ "pack_id": "J3S_v1_dM20",
+ "dart": "v1",
+ "mix": "pure_pitch",
+ "fin": [
+  -20,
+  -20,
+  20,
+  20
+ ],
+ "V": [
+  10,
+  16,
+  20
+ ],
+ "groups": [
+  {
+   "alpha": 10.0,
+   "beta": 0.0
+  },
+  {
+   "alpha": -5.0,
+   "beta": 0.0
+  },
+  {
+   "alpha": 15.0,
+   "beta": 0.0
+  },
+  {
+   "alpha": 20.0,
+   "beta": 0.0
+  }
+ ],
+ "env": {
+  "SURF_LEVEL": 5,
+  "FIN_LEVEL": 7,
+  "BOX_LEVEL": 3,
+  "NP": 6
+ },
+ "cases": 12,
+ "priority": 1,
+ "note": "模块3 第二阶段 (曼波 12-19『都推都做』放行): 基座=cfd_geom_multi_parallel (935同源), v1p δ 几何与第一阶段共用 (prep 幂等); 第二阶段 V 维扩表 (10/16/20 m/s × 4α, 网格组内复用 clone); δ 几何与第一阶段共用 cad/judge_geom/v1p/dM20",
+ "assembly": "cad/v1/cfd_geom_multi_parallel/airframe_assembly.json",
+ "geom_dir": "cad/judge_geom/v1p/dM20",
+ "mass_props": "cad/v1/cfd/mass_properties.json"
+}
