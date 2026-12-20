@@ -3,7 +3,7 @@
  "_frame": "STEP v2 世界坐标 (extract_step_v2.py, mm), 弹轴 = Y (鼻端 -y)",
  "_convention": "axis = 臂径向外法向 (4X 对角, 单位向量); 正舵偏 = 绕该轴右手正转; point = 舵面段与中段贴合缝带心 (r≈78.8)",
  "arm1": {
-  "rudder_solid": 37,
+  "rudder_solid": 41,
   "quadrant_x_z": "-x+z",
   "point": [
    -55.743,
@@ -14,10 +14,11 @@
    -0.7071,
    0.0,
    0.7071
-  ]
+  ],
+  "rudder_solid_note": "v4 (12-21) 索引 +4 (37-40→41-44); v3=37-40, v2 同; 几何内容逐位不变"
  },
  "arm2": {
-  "rudder_solid": 38,
+  "rudder_solid": 42,
   "quadrant_x_z": "+x+z",
   "point": [
    55.743,
@@ -28,10 +29,11 @@
    0.7071,
    0.0,
    0.7071
-  ]
+  ],
+  "rudder_solid_note": "v4 (12-21) 索引 +4 (37-40→41-44); v3=37-40, v2 同; 几何内容逐位不变"
  },
  "arm3": {
-  "rudder_solid": 39,
+  "rudder_solid": 43,
   "quadrant_x_z": "+x-z",
   "point": [
    55.743,
@@ -42,10 +44,11 @@
    0.7071,
    0.0,
    -0.7071
-  ]
+  ],
+  "rudder_solid_note": "v4 (12-21) 索引 +4 (37-40→41-44); v3=37-40, v2 同; 几何内容逐位不变"
  },
  "arm4": {
-  "rudder_solid": 40,
+  "rudder_solid": 44,
   "quadrant_x_z": "-x-z",
   "point": [
    -55.743,
@@ -56,6 +59,8 @@
    -0.7071,
    0.0,
    -0.7071
-  ]
- }
+  ],
+  "rudder_solid_note": "v4 (12-21) 索引 +4 (37-40→41-44); v3=37-40, v2 同; 几何内容逐位不变"
+ },
+ "_index_note": "rudder_solid 随 STEP 版本漂移: v2/v3=37-40, v4=41-44 (normalize_dart 预设同步); 轴点/方向恒定"
 }

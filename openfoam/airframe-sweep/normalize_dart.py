@@ -42,10 +42,10 @@ PRESETS = {
         step_axis="Z (鼻端 -z, 帆/尾组 z 154~190)",
     ),
     "alusuper": dict(
-        stl_dir="cad/v2_newdarts/stl_alusuper_v3", out="cad/v2_newdarts/cfd_alusuper",   # v3 (12-19 小改: 仅 #23 前段静件, 可动件逐位不变)
+        stl_dir="cad/v2_newdarts/stl_alusuper_v4", out="cad/v2_newdarts/cfd_alusuper",   # v4 (12-21: 前段 #23 重做→#22/#24 拆分, +新件 #30-32; 可动件 37-40→41-44, 垫片销 18-21 号不变; 45 件)
         axes="-y,+x,+z",            # x_B=-y_S (鼻端 -y)  y_B=+x_S  z_B=+z_S
         up_hint="z_B=+z_STEP: 默认 (主气动面 4X 对称, 无可信的上下特征); 待曼波确认",
-        fins=["part_37", "part_38", "part_39", "part_40"],
+        fins=["part_41", "part_42", "part_43", "part_44"],
         exclude=["part_18", "part_19", "part_20", "part_21"],     # 垫片销 (1.5mm 薄盘): snappy 吞 → patch 消失 → forces FPE
         hinge_json="wt_jobs/lib/hinge_alu_v2.json", hinge_prefix="arm",
         elastic=False, range_deg=[-20.0, 20.0],
